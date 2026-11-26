@@ -5,7 +5,7 @@ import { clamp01 } from "../theory/notes";
 import { DAY_MS } from "./mastery";
 import { m } from "@repo/i18n/messages.js";
 
-/** Decision in TASKS.md: a wrong answer earns 5, a perfect hard answer 60 plus improvement. */
+/** Decision in history/TASKS.md: a wrong answer earns 5, a perfect hard answer 60 plus improvement. */
 export const xpForAttempt = (partialCredit: number, difficulty: number, improvement: number) => {
   const p = clamp01(partialCredit);
   return Math.round(5 + p * 35 + clamp01(difficulty) * p * 20 + clamp01(improvement) * 25);

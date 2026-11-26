@@ -1,4 +1,4 @@
-// The drill registry every hub reads. Routes follow TASKS.md "Architecture".
+// The drill registry every hub reads. Routes follow history/TASKS.md "Architecture".
 // exerciseId is what a drill records on its runs and scoring events; ids named by
 // the learning-path data are used exactly as written there.
 

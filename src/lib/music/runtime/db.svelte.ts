@@ -1,4 +1,4 @@
-// Dexie database `woodshed` (scoring rules 14, TASKS.md storage decision).
+// Dexie database `woodshed` (scoring rules 14, history/TASKS.md storage decision).
 // A .svelte.ts file so `plain` can use the real `$state.snapshot`.
 import Dexie, { type EntityTable } from "dexie";
 import type {

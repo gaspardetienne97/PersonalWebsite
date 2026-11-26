@@ -1,5 +1,5 @@
 // Levelled paths (curriculum round 2): levels of steps, a song shelf per level and a level test.
-// The JSON in data/paths/*.json is written from context/research/curriculum-2026-10/paths/*.md.
+// The JSON in data/paths/*.json is written from history/context/research/curriculum-2026-10/paths/*.md.
 import type { Instrument, RunRecord } from "../types";
 import { CATALOG, exerciseIdFor, rhythmExerciseId } from "../content/catalog";
 import type { LearningPath, PathId, PathLink, PathStep } from "./paths";

@@ -1,6 +1,6 @@
 # Levelled paths: how the JSON is written
 
-Each file here is one path from `context/research/curriculum-2026-10/paths/<path>.md`, turned into data the app reads (`progress/levels.ts` `RawLevelPath`). The markdown is the source; keep its levels, steps, shelves and tests, its wording where it fits, and its order. `levels.test.ts` validates every file: run `vp test --run packages/music-core/src/progress/levels.test.ts`.
+Each file here is one path from `history/context/research/curriculum-2026-10/paths/<path>.md`, turned into data the app reads (`progress/levels.ts` `RawLevelPath`). The markdown is the source; keep its levels, steps, shelves and tests, its wording where it fits, and its order. `levels.test.ts` validates every file: run `vp test --run packages/music-core/src/progress/levels.test.ts`.
 
 | File | Path id | Source |
 |---|---|---|

@@ -3,7 +3,7 @@ import { defineEnvVars } from "@sveltejs/kit/env";
 // Environment variables the app reads at runtime (SvelteKit 3's $app/env). All are
 // optional on purpose: without DATABASE_URL and the Authentik settings the site
 // runs signed out, and MUSIC_LOGIN / MUSIC_SCORES_DIR have defaults where used.
-// See .env.example and handoff/homelab-auth.md.
+// See .env.example and history/handoff/homelab-auth.md.
 export const variables = defineEnvVars({
   PUBLIC_SPOTIFY_CLIENT_ID: { public: true, schema: (input) => input },
   AUTHENTIK_ISSUER: { schema: (input) => input },

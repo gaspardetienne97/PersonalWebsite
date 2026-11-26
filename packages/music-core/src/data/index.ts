@@ -1,5 +1,5 @@
 // Typed exports of the verified JSON in this folder. The JSON is copied verbatim
-// from context/data and must not be edited; these interfaces describe it.
+// from history/context/data and must not be edited; these interfaces describe it.
 
 import type {
   Instrument,

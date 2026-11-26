@@ -2,7 +2,7 @@
 // than curated: walk the neck one hand position at a time, keep the fret
 // combinations that sound the chord, finger each one, and say whether it needs a
 // barre. Carried over from the previous app's chord-positions generator (its
-// rules are in context/04-music-data.md) and widened from one curated shape to
+// rules are in history/context/04-music-data.md) and widened from one curated shape to
 // any root and quality. Strings are numbered from 1 = highest-pitched.
 import { TUNINGS, type ChordPosition, type ChordShape, type Tuning } from "../data";
 import { CHORD_TEMPLATES } from "./chords";
