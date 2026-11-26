@@ -1,10 +1,10 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "@fontsource/fira-mono";
 @import "@fontsource-variable/outfit";
 @import "./lib/styles/site.css";
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
-@plugin 'tailwindcss-animate';
 
 @custom-variant dark (&:is(.dark *));
 
