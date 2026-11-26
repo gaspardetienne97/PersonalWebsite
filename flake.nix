@@ -29,16 +29,17 @@
             # Fixed-output, so this hash must be bumped whenever pnpm-lock.yaml
             # changes: if the build fails with a hash mismatch, take the `got:`
             # value from the error. It is the same on every system.
-            pnpmDeps = pnpm.fetchDeps {
+            pnpmDeps = pkgs.fetchPnpmDeps {
               inherit (finalAttrs) pname version src;
-              fetcherVersion = 2;
-              hash = "sha256-akqUmwiC90SEgADYh+AEaCbadWlQwMH7fA1icg6Dkew=";
+              inherit pnpm;
+              fetcherVersion = 5;
+              hash = "sha256-UaCZx9jBTb9cJfWJcMok6FxdzJbZeH8/13ld8vSsTO0=";
             };
 
             nativeBuildInputs = [
               nodejs
               pnpm
-              pnpm.configHook
+              pkgs.pnpmConfigHook
               pkgs.makeWrapper
             ];
 
