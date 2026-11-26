@@ -188,7 +188,10 @@ overrides:
 importers:
 
   .:
-    dependencies:
+    devDependencies:
+      '@chromatic-com/storybook':
+        specifier: 'catalog:'
+        version: 5.6.0(storybook@10.6.7(@types/react@19.2.15)(react@19.3.1)(vite-plus@1.7.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(playwright@1.65.1)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(svelte@5.58.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3)))
       '@fontsource-variable/outfit':
         specifier: 'catalog:'
         version: 5.3.0
@@ -201,6 +204,9 @@ importers:
       '@lucide/svelte':
         specifier: 'catalog:'
         version: 1.77.0(svelte@5.58.0)
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
       '@repo/i18n':
         specifier: workspace:*
         version: link:packages/i18n
@@ -219,64 +225,6 @@ importers:
       '@spotify/web-api-ts-sdk':
         specifier: 'catalog:'
         version: 1.2.0
-      '@tensorflow/tfjs':
-        specifier: 'catalog:'
-        version: 3.21.0(seedrandom@3.0.5)
-      '@vite-pwa/sveltekit':
-        specifier: 'catalog:'
-        version: 2.0.3(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)
-      better-auth:
-        specifier: 'catalog:'
-        version: 1.7.26(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(svelte@5.58.0)(vitest@5.1.0)
-      bits-ui:
-        specifier: 'catalog:'
-        version: 2.21.0(@internationalized/date@3.12.2)(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(svelte@5.58.0)
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
-      dexie:
-        specifier: 'catalog:'
-        version: 4.4.7
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 0.45.4(kysely@0.29.9)(postgres@4.1.1)
-      embla-carousel-svelte:
-        specifier: 'catalog:'
-        version: 8.6.0(svelte@5.58.0)
-      jszip:
-        specifier: 'catalog:'
-        version: 3.10.2
-      mode-watcher:
-        specifier: 'catalog:'
-        version: 1.1.0(svelte@5.58.0)
-      postgres:
-        specifier: 'catalog:'
-        version: 4.1.1
-      svelte:
-        specifier: 'catalog:'
-        version: 5.58.0
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.1
-      tailwind-variants:
-        specifier: 'catalog:'
-        version: 4.0.2
-      tailwindcss-animate:
-        specifier: 'catalog:'
-        version: 1.0.7(tailwindcss@4.3.5)
-      tone:
-        specifier: 'catalog:'
-        version: 15.1.22
-      vexflow:
-        specifier: 'catalog:'
-        version: 5.6.0
-    devDependencies:
-      '@chromatic-com/storybook':
-        specifier: 'catalog:'
-        version: 5.6.0(storybook@10.6.7(@types/react@19.2.15)(react@19.3.1)(vite-plus@1.7.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(playwright@1.65.1)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(svelte@5.58.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3)))
-      '@playwright/test':
-        specifier: 'catalog:'
-        version: 1.65.1
       '@storybook/addon-a11y':
         specifier: 'catalog:'
         version: 10.6.8(storybook@10.6.7(@types/react@19.2.15)(react@19.3.1)(vite-plus@1.7.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(playwright@1.65.1)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(svelte@5.58.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3)))
@@ -313,39 +261,90 @@ importers:
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))
+      '@tensorflow/tfjs':
+        specifier: 'catalog:'
+        version: 3.21.0(seedrandom@3.0.5)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
+      '@vite-pwa/sveltekit':
+        specifier: 'catalog:'
+        version: 2.0.3(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(magicast@0.5.5)(rolldown@1.2.19)(typescript@6.0.3)
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(playwright@1.65.1)(vitest@5.1.0)
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.26(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(svelte@5.58.0)(vitest@5.1.0)
+      bits-ui:
+        specifier: 'catalog:'
+        version: 2.21.0(@internationalized/date@3.12.2)(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)(typescript@6.0.3))(svelte@5.58.0)
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
+      dexie:
+        specifier: 'catalog:'
+        version: 4.4.7
       drizzle-kit:
         specifier: 'catalog:'
         version: 0.31.11
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(kysely@0.29.9)(postgres@4.1.1)
+      embla-carousel-svelte:
+        specifier: 'catalog:'
+        version: 8.6.0(svelte@5.58.0)
+      jszip:
+        specifier: 'catalog:'
+        version: 3.10.2
       magicast:
         specifier: 'catalog:'
         version: 0.5.5
       mdsvex:
         specifier: 'catalog:'
         version: 1.0.1(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(svelte@5.58.0)
+      mode-watcher:
+        specifier: 'catalog:'
+        version: 1.1.0(svelte@5.58.0)
       playwright:
         specifier: 'catalog:'
         version: 1.65.1
+      postgres:
+        specifier: 'catalog:'
+        version: 4.1.1
       storybook:
         specifier: 'catalog:'
         version: 10.6.7(@types/react@19.2.15)(react@19.3.1)(vite-plus@1.7.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))(playwright@1.65.1)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(svelte@5.58.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3))
+      svelte:
+        specifier: 'catalog:'
+        version: 5.58.0
       svelte-check:
         specifier: 'catalog:'
         version: 4.7.8(picomatch@4.0.7)(svelte@5.58.0)(typescript@6.0.3)
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.1
+      tailwind-variants:
+        specifier: 'catalog:'
+        version: 4.0.2
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      tailwindcss-animate:
+        specifier: 'catalog:'
+        version: 1.0.7(tailwindcss@4.3.5)
+      tone:
+        specifier: 'catalog:'
+        version: 15.1.22
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vexflow:
+        specifier: 'catalog:'
+        version: 5.6.0
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(typescript@6.0.3)'
