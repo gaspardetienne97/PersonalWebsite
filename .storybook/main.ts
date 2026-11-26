@@ -7,13 +7,7 @@ const config: StorybookConfig = {
     "../packages/**/*.mdx",
     "../packages/**/*.stories.@(js|ts|svelte)",
   ],
-  addons: [
-    "@storybook/addon-svelte-csf",
-    "@chromatic-com/storybook",
-    "@storybook/addon-docs",
-    "@storybook/addon-a11y",
-    "@storybook/addon-vitest",
-  ],
+  addons: ["@storybook/addon-svelte-csf", "@storybook/addon-docs", "@storybook/addon-a11y"],
   framework: {
     name: "@storybook/sveltekit",
     options: {},
