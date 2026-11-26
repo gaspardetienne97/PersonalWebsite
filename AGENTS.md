@@ -1,79 +1,82 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Guidance for coding agents working in this repository. Claude Code reads it
+through `CLAUDE.md`. Nested `AGENTS.md` files add rules for their folders; where
+one conflicts with this file, the nested one wins for files in its scope.
 
-## Music app rebuild
+## History
 
-Read `BRIEF.md` first. The music app is being rebuilt from scratch in this
-branch; `context/` holds everything known about the previous version and
-`TASKS.md` is the running status.
+`history/` holds the background: the brief and running log of the music app's
+clean-room rebuild (finished and merged 2026-11-04), everything known about the
+previous app (feature catalog, research, hardware notes, verified music data,
+scoring rules, lessons learned, design rounds, screenshots) and past handoffs.
+Start at [history/README.md](history/README.md). It explains why things are the
+way they are; it is not current instruction, and this file wins where they
+disagree.
 
 ## Tech Stack
 
+- **Monorepo**: **Vite+** (`vp`) workspace on pnpm, NOT Turborepo. One SvelteKit deployment serves the site (`/`), Woodshed (`/music`) and Narrator (`/pdf`). Shared code lives in `packages/*`: `@repo/ui`, `@repo/i18n`, `@repo/music-core`, `@repo/pdf-core`.
 - **Framework**: SvelteKit 3 with Svelte 5 (using runes). No `svelte.config.js`: Kit options live in `vite.config.ts`, and `#lib/...` imports replace `$lib`
-- **Styling**: Tailwind CSS 4 with custom UI components (bits-ui based)
-- **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: Custom session-based auth (Oslo crypto)
+- **Styling**: Tailwind CSS 4, set up in CSS (`src/app.css`; there is no `tailwind.config`), with bits-ui based components surfaced via `@repo/ui`
+- **Database**: PostgreSQL with Drizzle ORM, for sign-in only. Woodshed keeps its data in the browser (IndexedDB through Dexie)
+- **Authentication**: Better Auth with Authentik (OpenID Connect). Without the environment variables the site runs signed out
 - **i18n**: Paraglide-JS with locales: en, es, fr, ht (compiled into `@repo/i18n`)
-- **Testing**: Vitest (unit), Playwright (E2E)
+- **Testing**: Vitest in Chromium (unit and component), Playwright (E2E)
 - **Content**: MDsveX for markdown processing
-- **Deployment**: Node.js (adapter-node)
+- **Deployment**: Node.js (adapter-node), built by the Nix flake ([flake.nix](flake.nix)) on the owner's homelab
 
 ## Development Commands
 
-### Core Development
+Node 24 and pnpm 10. `nix develop` (or direnv, through `.envrc`) gives you both plus `vp`.
+
 ```bash
-npm run dev              # Start dev server (default: http://localhost:5173)
-npm run build            # Build for production
-npm run preview          # Preview production build
-npm run check            # Type-check TypeScript and Svelte files
-npm run check:watch      # Type-check in watch mode
+pnpm install             # Install, then compile messages and set up the git hooks
+vp dev                   # Start the dev server (http://localhost:5173)
+vp build                 # Build the site
+vp preview               # Preview the production build
+
+vp run -r check          # Type-check every workspace package (use this, not just vp check)
+vp test --run            # Run the whole Vitest suite once
+vp test                  # Vitest in watch mode
+vp run -r build          # Build every workspace package
+vp run @repo/<pkg>#<task> # Run a task for one package
+
+vp lint                  # Lint
+vp fmt                   # Format (the pre-commit hook runs it on staged files)
+
+pnpm test:e2e            # Playwright E2E tests
+
+pnpm db:start            # Start PostgreSQL via Docker Compose
+pnpm db:push             # Push schema changes to the database
+pnpm db:migrate          # Run migrations
+pnpm db:studio           # Drizzle Studio
+
+pnpm storybook           # Storybook dev server (port 6006)
+pnpm build-storybook     # Build static Storybook
+
+nix build                # Build the deployable server (result/bin/personal-website)
 ```
 
-### Code Quality
-```bash
-npm run lint             # Run prettier check + ESLint
-npm run format           # Format all files with prettier
-```
+Use `vp run -r <task>` for recursive workspace tasks. Do NOT add Turborepo or duplicate the workspace orchestration.
 
-### Testing
-```bash
-npm run test             # Run all tests (unit + E2E)
-npm run test:unit        # Run Vitest tests in watch mode
-npm run test:unit -- --run  # Run Vitest tests once
-npm run test:e2e         # Run Playwright E2E tests
-```
+**Database setup**: set `DATABASE_URL` (see `.env.example`). `docker-compose.yml` runs a local PostgreSQL at `postgresql://root:mysecretpassword@localhost:5432/local`.
 
-### Database
-```bash
-npm run db:start         # Start PostgreSQL via Docker Compose
-npm run db:push          # Push schema changes to database
-npm run db:migrate       # Run migrations
-npm run db:studio        # Open Drizzle Studio (database GUI)
-```
-
-**Database setup**: Set `DATABASE_URL` environment variable (PostgreSQL connection string). The docker-compose.yml provides a local PostgreSQL instance at `postgresql://root:mysecretpassword@localhost:5432/local`.
-
-### Storybook
-```bash
-npm run storybook        # Start Storybook dev server (port 6006)
-npm run build-storybook  # Build static Storybook
-```
+**Dependencies**: every package is a devDependency. adapter-node bundles devDependencies into the server and leaves `dependencies` for Node to load from `node_modules`, so keeping them all as devDependencies is what lets the flake ship `build/` alone. Versions live in the catalog in `pnpm-workspace.yaml`; packages use `"catalog:"`. When `pnpm-lock.yaml` changes, the `pnpmDeps` hash in `flake.nix` must change too: CI's Nix build fails with a hash mismatch and prints the new value (`got:`).
 
 ## Architecture
 
 ### Authentication Flow
-- **Session-based** auth using SHA256-hashed tokens stored in cookies
-- Token validation happens in [hooks.server.ts:15-35](src/hooks.server.ts#L15-L35)
-- Session lifecycle: 30-day expiry with automatic renewal after 15 days
-- Session/user data attached to `event.locals` for all requests
-- Auth functions in [src/lib/server/auth.ts](src/lib/server/auth.ts)
+- Better Auth is set up in [src/lib/server/auth.ts](src/lib/server/auth.ts). `getAuth()` returns `null` when the database or secret is missing, and the site then runs signed out
+- [src/hooks.server.ts](src/hooks.server.ts) lets Better Auth answer `/api/auth/*` and puts the signed-in user and session on `event.locals` for every request
+- Sign-in goes through Authentik (OIDC). `MUSIC_LOGIN=required` keeps Woodshed behind the login
+- Runtime environment variables are declared in [src/env.ts](src/env.ts); `.env.example` documents them
 
 ### Database Layer
-- **Lazy initialization pattern** in [src/lib/server/db/index.ts:6-23](src/lib/server/db/index.ts#L6-L23) using Proxy to avoid build-time DATABASE_URL requirement
-- Schema in [src/lib/server/db/schema.ts](src/lib/server/db/schema.ts) (user + session tables)
-- Drizzle ORM with PostgreSQL dialect
+- **Lazy initialization** in [src/lib/server/db/index.ts](src/lib/server/db/index.ts) through a Proxy, so the build does not need `DATABASE_URL`
+- Schema in [src/lib/server/db/schema.ts](src/lib/server/db/schema.ts): Better Auth's `auth_user`, `auth_session`, `auth_account` and `auth_verification` tables
 - Always use the exported `db` instance, never create new connections
+- The deployed server has no drizzle-kit (no `node_modules`): the Nix build writes the schema's SQL with `drizzle-kit export` into `lib/schema.sql`, and the homelab applies it only to a database without the auth tables. A schema change stays a deliberate `pnpm db:push`
 
 ### i18n (Internationalization)
 - **Paraglide-JS** compiles messages into the `@repo/i18n` package ([packages/i18n/paraglide/](packages/i18n/paraglide/), generated and gitignored) through its Vite plugin on dev/build, and `pnpm run i18n` (run by `prepare`) for type-checking and the packages' own tests. The app, `@repo/music-core` and `@repo/pdf-core` all import from it
@@ -110,44 +113,34 @@ Every visible string goes through a message: headings, body copy, button labels,
 - **Verify**: `pnpm run i18n`, `vp test --run src/lib/i18n.test.ts`, then switch languages (site header menu, or the app's settings) on the screens you touched and look for leftover English and text that overflows (French and Spanish run about a third longer than English).
 
 ### Hook Sequence
-The app uses **two hooks** in sequence ([hooks.server.ts:37](src/hooks.server.ts#L37)):
-1. `handleParaglide` - Sets locale and injects lang attribute
-2. `handleAuth` - Validates session and attaches user to `event.locals`
-
-### UI Components
-- Located in [packages/ui/src/](packages/ui/src/)
-- Built on **bits-ui** (headless component library)
-- Components: Avatar, Badge, Button, Card, Carousel, Dialog, Dropdown Menu, Input, Label, Popover, Progress, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Toggle, Toggle Group, Tooltip
-- Use Tailwind for styling with utility classes
-- Shared application features should consume `@repo/ui` exports instead of copying shadcn/bits-ui code into route folders
+[hooks.server.ts](src/hooks.server.ts) runs three hooks in sequence:
+1. `handleParaglide`: sets the locale and injects the `lang` attribute
+2. `handleAuth`: Better Auth's routes, and the user and session on `event.locals`
+3. `handleMusicApi`: `/api/music` needs a signed-in user when `MUSIC_LOGIN=required`
 
 ### Monorepo Structure
-- This repo uses VitePlus workspace support, not Turborepo.
-- The root SvelteKit app is the single deployment and serves `/` and `/pdf`.
-- Reusable UI lives in [packages/ui/](packages/ui/).
-- PDF reader services, stores, and reusable components live in [packages/pdf-core/](packages/pdf-core/).
-- Site-only shell components live in [src/lib/components/site/](src/lib/components/site/).
-- Use `vp run -r <task>` for recursive workspace tasks and `vp run @repo/<package>#<task>` for package-targeted tasks.
-- Do not add Turborepo or duplicate VitePlus workspace orchestration.
+- **`packages/ui/`** (`@repo/ui`): shared bits-ui-based primitives (Avatar, Badge, Button, Card, Carousel, Dialog, Dropdown Menu, Input, Label, Popover, Progress, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Toggle, Toggle Group, Tooltip). Consume these instead of copying shadcn/bits-ui code into route folders. `components.json` points the shadcn-svelte CLI here.
+- **`packages/i18n/`** (`@repo/i18n`): the compiled Paraglide messages and the locale-aware formatters.
+- **`packages/music-core/`** (`@repo/music-core`): Woodshed's framework-free domain code: theory, signal processing, scoring, content, progress.
+- **`packages/pdf-core/`** (`@repo/pdf-core`): Narrator's reader services, stores, and components.
+- **`src/lib/components/site/`**: site-only shell components (e.g. `Header`, `Footer`). The global `Header` is `sticky top-0` and `Footer` renders below all routes.
+- App routes live in `src/routes/`: the site pages, `/music` (Woodshed) and `/pdf` (Narrator).
+
+### UI Components
+- Shared primitives live in **`packages/ui/src/`** and are imported as `@repo/ui/<component>` (NOT `src/lib/components/ui/`, which no longer exists).
+- Built on **bits-ui** (headless component library); styled with Tailwind utility classes + theme tokens.
+- Do not hardcode colors; drive everything from theme tokens (`bg-background`, `text-foreground`, `bg-primary`, etc.).
+- Storybook covers the shared primitives and site components (`*.stories.svelte` next to the component). Add a story when you add or change one.
 
 ### Nested Agent Guidance
-- Root-level guidance applies across the repo.
-- Narrator-specific work under [src/routes/pdf/](src/routes/pdf/) (the `/pdf` read-aloud app) should also follow [src/routes/pdf/AGENTS.md](src/routes/pdf/AGENTS.md). Package work in [packages/pdf-core/](packages/pdf-core/) is part of the Narrator architecture and should follow that guidance when changes affect extraction, the narration timeline, TTS engines, the library, or reader settings.
 - Personal site pages and the site shell (home, About, Writing, Studio, Listplay, sign-in, the error page, and [src/lib/components/site/](src/lib/components/site/)) follow [src/lib/components/site/AGENTS.md](src/lib/components/site/AGENTS.md): the site's identity, tokens, shared classes and the design rules learned from the UI climb. Read it before changing how any site page looks or behaves.
+- Narrator (`/pdf`) and [packages/pdf-core/](packages/pdf-core/) follow [src/routes/pdf/AGENTS.md](src/routes/pdf/AGENTS.md).
 - The screenshot-judged UI climb harness is documented in [scripts/ui-climb/README.md](scripts/ui-climb/README.md).
-- If nested guidance conflicts with this file, follow the more specific nested guidance for files in that scope.
 
-### App Boundaries
-- The personal website remains the root user experience at `/`.
-- The PDF app is mounted under `/pdf` inside the same SvelteKit deployment.
-- Do not move a project app to the site root unless the user explicitly changes that product decision.
-- Keep project-specific reusable logic in the matching package (`packages/pdf-core`) and shared visual primitives in `packages/ui`.
-
-### Local Planning And Prototype Files
-- The repo may contain local-only planning/prototype folders such as `docs/`, `domain/`, `old prompts/`, `.codex/`, and `.superpowers/`.
-- These may be intentionally excluded through `.git/info/exclude` rather than `.gitignore`.
-- Do not stage, commit, delete, or "clean up" those files unless the user explicitly asks for that exact action.
-- If a task asks you to read those folders for context, read them as source material without assuming they should become tracked code.
+### Local Planning & Prototype Files
+- The owner keeps local-only files and folders, excluded through `.git/info/exclude` rather than `.gitignore`: `docs/`, `domain/`, `old prompts/`, `.codex/`, `.superpowers/`, `.claude/`, `.ui-climb/`, `.ui-climb-site/`, `.recordings/`.
+- Read them for context when asked, but do NOT stage, commit, delete, or "clean up" these unless the user explicitly asks for that exact action.
+- `.recordings/` holds the owner's private audio. Neither it nor copyrighted music ever goes in the repo.
 
 ### Content & Routing
 - **Content lives in [src/content/](src/content/)**, not in code: the Studio (`studio/<kind>/<id>.json` next to its picture or media), the projects (`projects/<slug>.json` and cover), the About page's prose (`pages/about.json`) and blog posts (`blog/<locale>/<slug>.md`, Markdown with front matter; English is the original and a post can be translated per locale). Each JSON file holds every language: all fields under `en`, translations under `es`, `fr`, `ht`.
@@ -158,11 +151,26 @@ The app uses **two hooks** in sequence ([hooks.server.ts:37](src/hooks.server.ts
 - Site config in [src/lib/config.ts](src/lib/config.ts) (name, title, nav, socials)
 - Routes follow SvelteKit conventions in [src/routes/](src/routes/)
 
+### Woodshed's MuseScore Scores
+- Shelf songs' scores are downloaded from MuseScore, never committed or bundled (copyrighted): `<MUSIC_SCORES_DIR>/<path>/<song>.<mxl|musicxml|xml|mid>` plus `manifest.json`, served by `/api/music/scores` ([src/lib/server/scores.ts](src/lib/server/scores.ts)). Locally `MUSIC_SCORES_DIR` defaults to `.music-scores` (git ignored).
+- [scripts/fetch-scores.mjs](scripts/fetch-scores.mjs) (one path, `--dry` lists what is left) and [scripts/fetch-daily.sh](scripts/fetch-daily.sh) (the nightly run, `MAX` a night) drive Orca's browser, signed in to MuseScore. Their headers list the settings (`ORCA_CLI`, `ORCA_PROFILE`).
+- The nightly run happens on the homelab, not a laptop: the flake ships the job in the site's package (`bin/woodshed-fetch-scores`), and a systemd user timer in `nixos-config`'s website module runs it in the desktop session where Orca runs. A headless browser on the server gets MuseScore's Cloudflare check; Orca's windowed one does not. Never add evasion for a bot check: the script stops and says so.
+
 ### Testing Strategy
-- **Vitest** runs every `.test/spec.ts` file under `src/` and `packages/` in headless Chromium (browser mode, Playwright provider), configured under `test` in [vite.config.ts](vite.config.ts); there is no separate Node environment
-- **Playwright**: E2E tests for full user flows in [e2e/](e2e/), against a production build (`vp build && vp preview` on port 4173) unless `PW_BASE_URL` points at a running server
+- **Vitest** runs every `*.test.ts` / `*.spec.ts` under `src/` and `packages/` in headless Chromium (Playwright provider, see `test` in [vite.config.ts](vite.config.ts)), with the clock in America/New_York so day boundaries never fall on UTC midnight.
+- **Playwright** E2E tests live in [e2e/](e2e/), against a production build (`vp build && vp preview` on port 4173) unless `PW_BASE_URL` points at a running server.
+- **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs type checks, the Vitest suite, the build and the Nix build on every push and pull request.
 
 ## Key Patterns
+
+### Git & Commit Workflow
+- **Never commit directly to `main`/`master`**: a `PreToolUse` hook blocks it. Work on a feature branch, then merge to `main` locally (`git checkout main && git merge --ff-only <branch>`).
+- A **pre-commit hook auto-formats staged files** (`vp fmt`); expect staged files to be reformatted on commit.
+- **`origin/main` can move without you**: the CMS at `/admin` commits content (`src/content/**`) straight to GitHub `main`. Update before starting local work and again before merging into `main` (`git checkout main && git pull --ff-only`, then rebase the branch onto it if it moved). Never force-push `main`.
+- **Pushing `main` is deploying**: the homelab's site-only updater (in `nixos-config`; see [handoff/homelab-cms.md](handoff/homelab-cms.md)) builds `origin/main` every 15 minutes and runs it, so anything pushed is live within about 15 minutes.
+- **Either way, do not push unless the owner explicitly asks.** Feature branches pushed for work on another machine do not deploy.
+- One logical commit per unit of work; stage only the relevant files (the working tree may contain unrelated local-only deletions/edits; do not sweep them in).
+- Run the verification gates (`vp run -r check`, `vp test --run`, `vp run -r build`) before claiming work complete.
 
 ### Server-Only Code
 - All code in `src/lib/server/` is **server-only** (never sent to client)
@@ -170,8 +178,7 @@ The app uses **two hooks** in sequence ([hooks.server.ts:37](src/hooks.server.ts
 - Import from `#lib/server/*` in `+page.server.ts`, `+server.ts`, or `hooks.server.ts` only
 
 ### Type Safety
-- Generated types from Drizzle: `User`, `Session` (from schema)
-- Auth types: `SessionValidationResult` exported from [src/lib/server/auth.ts:73](src/lib/server/auth.ts#L73)
+- Auth types: `Auth`, `SessionUser` and `Session` exported from [src/lib/server/auth.ts](src/lib/server/auth.ts), inferred from Better Auth
 - SvelteKit types in [src/app.d.ts](src/app.d.ts) for `event.locals`
 
 ### Svelte 5 Runes
@@ -179,19 +186,3 @@ This project uses Svelte 5 with runes. When working with components:
 - Use `$state()`, `$derived()`, `$effect()` instead of stores/reactive statements
 - Prefer runes for reactivity in `.svelte` files
 - Use `.svelte.ts` for shared reactive logic outside components
-
-### Git & Commit Workflow
-- Do **not** commit directly to `main`/`master` (a `PreToolUse` hook blocks it). Work on a feature branch, then merge to `main` locally with `git merge --ff-only <branch>`.
-- A pre-commit hook auto-formats staged files (`vp fmt`); expect reformatting on commit.
-- `origin/main` can move without you: once the CMS at `/admin` is live, it commits content (`src/content/**`) straight to GitHub `main`. Update before starting local work and again before merging into `main` (`git checkout main && git pull --ff-only`, then rebase the branch onto it if it moved). Never force-push `main`.
-- Pushing `main` is deploying once the homelab's site-only updater is enabled in `nixos-config` (see [handoff/homelab-cms.md](handoff/homelab-cms.md)): it builds `origin/main` every 15 minutes and runs it, so anything pushed is live within about 15 minutes. Until it's enabled, the homelab runs the build locked in `nixos-config` and a push changes nothing live.
-- Either way, do **not** push unless the owner explicitly asks.
-- One logical commit per unit of work; stage only the files for that change. The working tree may carry unrelated local-only deletions/edits (see "Local Planning And Prototype Files") — never sweep them into a commit.
-
-### Development Discipline
-- Prefer the existing package and route boundaries over adding new abstractions.
-- Write or update focused tests before changing behavior.
-- For UI changes, run the relevant browser component test, then broader `vp test --run` coverage before calling work complete.
-- For production-impacting changes, run `vp run -r check`, `vp test --run`, and `vp run -r build`.
-- For user-facing route changes, run the relevant Playwright spec or the full `./node_modules/.bin/playwright test` suite.
-- When testing local UI in the Codex in-app browser, verify desktop and mobile widths and check for horizontal overflow.
