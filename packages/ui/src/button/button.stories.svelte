@@ -8,10 +8,10 @@
   });
 </script>
 
-<Story name="Default">
+<Story name="Default" asChild>
   <Button>Practice now</Button>
 </Story>
 
-<Story name="Secondary">
+<Story name="Secondary" asChild>
   <Button variant="secondary">Open PDF</Button>
 </Story>

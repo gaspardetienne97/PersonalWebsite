@@ -7,7 +7,7 @@
   });
 </script>
 
-<Story name="Route App Card">
+<Story name="Route App Card" asChild>
   <Card.Root class="max-w-md">
     <Card.Header>
       <Card.Title>Daily practice</Card.Title>
