@@ -2,11 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 
 // The Studio's pictures are resized at build time. This proves the image pipeline
 // (vite-imagetools + sharp) works in the tests. The Nix build proves sharp loads
-// there; real transforms run in the build once the Studio imports resized images.
+// there; studio.ts imports the same resized images, so the build runs real transforms.
 // imagetools 12 never upscales unless asked to (`allowUpscale`), so no directive
 // is needed to keep a small picture from being blown up.
 const smalls = import.meta.glob<{ src: string; width: number; height: number; format: string }>(
-  "/src/lib/images/studio/drawing-01-lg.webp",
+  "/src/content/studio/drawings/trace-maze.webp",
   { eager: true, query: "?w=720&format=webp&as=metadata", import: "default" },
 );
 

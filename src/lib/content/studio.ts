@@ -1,36 +1,19 @@
 /**
  * Everything in the Studio. Every kind of thing I make sits side by side with the
  * same weight: doodles, drawings, music, paintings, photos, projects and videos.
- * Projects come from projects.ts; everything else is listed below.
+ * Projects come from projects.ts; everything else from the content files.
  *
- * To add something, put the file in src/lib/images/studio/ (or use a URL), import
- * it below and add an entry to its kind's list.
- * - Images (doodles, drawings, paintings, photos) want a small version for the
- *   grid (about 720px wide) and a large one for the viewer (about 1600px).
+ * Content lives in src/content/studio/<kind>/: one JSON file per piece (all
+ * languages) next to its picture or media. Add pieces at /admin or by hand.
+ * - Images (doodles, drawings, paintings, photos) name their picture in `image`;
+ *   the build makes a 720px version for the grid and a 1600px one for the viewer.
  * - A video gives a file `src` or a YouTube `youtubeId`, and ideally a `poster`.
  * - A piece of music gives an audio file `src` or an `embed` URL (SoundCloud,
  *   Bandcamp, Spotify or YouTube embed), and optionally a `cover` image.
- * Anything without a picture gets generated circuit art as its cover.
+ * Files are named relative to the JSON file; `src`, `poster` and `cover` can
+ * also be full URLs. Anything without a picture gets generated circuit art as
+ * its cover.
  */
-import d01sm from "#lib/images/studio/drawing-01-sm.webp";
-import d01lg from "#lib/images/studio/drawing-01-lg.webp";
-import d02sm from "#lib/images/studio/drawing-02-sm.webp";
-import d02lg from "#lib/images/studio/drawing-02-lg.webp";
-import d03sm from "#lib/images/studio/drawing-03-sm.webp";
-import d03lg from "#lib/images/studio/drawing-03-lg.webp";
-import d04sm from "#lib/images/studio/drawing-04-sm.webp";
-import d04lg from "#lib/images/studio/drawing-04-lg.webp";
-import d05sm from "#lib/images/studio/drawing-05-sm.webp";
-import d05lg from "#lib/images/studio/drawing-05-lg.webp";
-import d06sm from "#lib/images/studio/drawing-06-sm.webp";
-import d06lg from "#lib/images/studio/drawing-06-lg.webp";
-import d07sm from "#lib/images/studio/drawing-07-sm.webp";
-import d07lg from "#lib/images/studio/drawing-07-lg.webp";
-import d08sm from "#lib/images/studio/drawing-08-sm.webp";
-import d08lg from "#lib/images/studio/drawing-08-lg.webp";
-import d09sm from "#lib/images/studio/drawing-09-sm.webp";
-import d09lg from "#lib/images/studio/drawing-09-lg.webp";
-
 import Camera from "@lucide/svelte/icons/camera";
 import Clapperboard from "@lucide/svelte/icons/clapperboard";
 import CodeXml from "@lucide/svelte/icons/code-xml";
@@ -38,6 +21,14 @@ import MusicIcon from "@lucide/svelte/icons/music";
 import Palette from "@lucide/svelte/icons/palette";
 import PenTool from "@lucide/svelte/icons/pen-tool";
 import PencilLine from "@lucide/svelte/icons/pencil-line";
+import { getLocale } from "@repo/i18n/runtime.js";
+import {
+  audioEntries,
+  imageEntries,
+  videoEntries,
+  type ImageMeta,
+  type StudioFile,
+} from "./entries";
 import { projects, type Project } from "./projects";
 import { m } from "@repo/i18n/messages.js";
 
@@ -62,131 +53,45 @@ export type ImageEntry = Common & {
 export type VideoEntry = Common & { poster?: string; src?: string; youtubeId?: string };
 export type AudioEntry = Common & { cover?: string; src?: string; embed?: string };
 
-export const drawings: ImageEntry[] = [
-  {
-    id: "trace-maze",
-    get title() {
-      return m.drawing_trace_maze();
-    },
-    get alt() {
-      return m.drawing_trace_maze_alt();
-    },
-    small: d01sm,
-    large: d01lg,
-    width: 720,
-    height: 1084,
-  },
-  {
-    id: "lattice",
-    get title() {
-      return m.drawing_lattice();
-    },
-    get alt() {
-      return m.drawing_lattice_alt();
-    },
-    small: d02sm,
-    large: d02lg,
-    width: 720,
-    height: 1110,
-  },
-  {
-    id: "thicket",
-    get title() {
-      return m.drawing_thicket();
-    },
-    get alt() {
-      return m.drawing_thicket_alt();
-    },
-    small: d03sm,
-    large: d03lg,
-    width: 720,
-    height: 421,
-  },
-  {
-    id: "shards",
-    get title() {
-      return m.drawing_shards();
-    },
-    get alt() {
-      return m.drawing_shards_alt();
-    },
-    small: d04sm,
-    large: d04lg,
-    width: 720,
-    height: 457,
-  },
-  {
-    id: "vase",
-    get title() {
-      return m.drawing_vase();
-    },
-    get alt() {
-      return m.drawing_vase_alt();
-    },
-    small: d05sm,
-    large: d05lg,
-    width: 621,
-    height: 909,
-  },
-  {
-    id: "red-fold",
-    get title() {
-      return m.drawing_red_fold();
-    },
-    get alt() {
-      return m.drawing_red_fold_alt();
-    },
-    small: d06sm,
-    large: d06lg,
-    width: 720,
-    height: 501,
-  },
-  {
-    id: "curtain",
-    get title() {
-      return m.drawing_curtain();
-    },
-    get alt() {
-      return m.drawing_curtain_alt();
-    },
-    small: d07sm,
-    large: d07lg,
-    width: 720,
-    height: 456,
-  },
-  {
-    id: "paisley",
-    get title() {
-      return m.drawing_paisley();
-    },
-    get alt() {
-      return m.drawing_paisley_alt();
-    },
-    small: d08sm,
-    large: d08lg,
-    width: 720,
-    height: 454,
-  },
-  {
-    id: "net",
-    get title() {
-      return m.drawing_net();
-    },
-    get alt() {
-      return m.drawing_net_alt();
-    },
-    small: d09sm,
-    large: d09lg,
-    width: 720,
-    height: 465,
-  },
-];
+const files = import.meta.glob<StudioFile>("/src/content/studio/*/*.json", {
+  eager: true,
+  import: "default",
+});
+const smalls = import.meta.glob<ImageMeta>("/src/content/studio/*/*.{webp,png,jpg,jpeg,avif}", {
+  eager: true,
+  query: "?w=720&format=webp&as=metadata",
+  import: "default",
+});
+const larges = import.meta.glob<string>("/src/content/studio/*/*.{webp,png,jpg,jpeg,avif}", {
+  eager: true,
+  query: "?w=1600&format=webp",
+  import: "default",
+});
+// Posters and covers use the resized pictures: a `?url` glob of the pictures too
+// would ship every original a third time (and the service worker would cache it).
+const media = {
+  ...larges,
+  ...import.meta.glob<string>("/src/content/studio/*/*.{mp3,m4a,ogg,wav,mp4,webm}", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+};
 
-export const doodles: ImageEntry[] = [];
-export const paintings: ImageEntry[] = [];
-export const photos: ImageEntry[] = [];
-export const videos: VideoEntry[] = [];
-export const music: AudioEntry[] = [];
+const ofKind = (kind: StudioKind) =>
+  Object.fromEntries(
+    Object.entries(files).filter(([path]) => path.startsWith(`/src/content/studio/${kind}/`)),
+  );
+
+/** Read on every call, so each entry's text follows the visitor's language. */
+const locale = () => getLocale();
+
+export const doodles = imageEntries(ofKind("doodles"), smalls, larges, locale);
+export const drawings = imageEntries(ofKind("drawings"), smalls, larges, locale);
+export const paintings = imageEntries(ofKind("paintings"), smalls, larges, locale);
+export const photos = imageEntries(ofKind("photos"), smalls, larges, locale);
+export const videos = videoEntries(ofKind("videos"), media, locale);
+export const music = audioEntries(ofKind("music"), media, locale);
 
 export type StudioKind =
   | "doodles"
