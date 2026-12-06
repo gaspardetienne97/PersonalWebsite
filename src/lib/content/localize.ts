@@ -4,7 +4,12 @@
  */
 export type Localized<T extends object> = { en: T } & Partial<Record<string, Partial<T>>>;
 
-const filled = (value: unknown) => value !== undefined && value !== null && value !== "";
+/** Whether a field has content: not absent, null, "" or an empty list. */
+const filled = (value: unknown) =>
+  value !== undefined &&
+  value !== null &&
+  value !== "" &&
+  !(Array.isArray(value) && value.length === 0);
 
 /** The file in one locale: the translation's filled fields over the English ones. */
 export function pick<T extends object>(file: Localized<T>, locale: string): T {
