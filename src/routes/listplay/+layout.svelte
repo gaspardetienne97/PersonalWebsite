@@ -12,19 +12,24 @@
   let { children } = $props();
   const redirectURL = page.url.href.split("?")[0] ?? `${page.url.protocol}//${page.url.host}`;
   const spotify = createSpotifyStore(redirectURL);
-  // Its one line comes from its project file, src/content/projects/listplay.json.
+  // Its one line comes from src/content/projects/listplay.json; without that file
+  // (removed or unpublished in the CMS) the page goes without it.
   const listplay = projects.find((project) => project.slug === "listplay");
 </script>
 
 <svelte:head>
   <title>Listplay | {name}</title>
-  <meta name="description" content={listplay?.summary} />
+  {#if listplay?.summary}
+    <meta name="description" content={listplay.summary} />
+  {/if}
 </svelte:head>
 
 <div class="gm-page listplay">
   <header class="flex flex-col gap-5">
     <h1 class="gm-title">Listplay</h1>
-    <p class="gm-lede">{listplay?.summary}</p>
+    {#if listplay?.summary}
+      <p class="gm-lede">{listplay.summary}</p>
+    {/if}
   </header>
 
   {#await spotify.isAuthenticated() then signedIn}

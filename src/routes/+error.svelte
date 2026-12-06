@@ -33,7 +33,10 @@
     missing
       ? nearest(path, [
           ...nav.map((link) => link.href).filter((href) => href !== "/"),
-          ...projects.map((project) => project.href).filter((href) => !href.includes("#")),
+          // Only the site's own pages: a project can link off-site.
+          ...projects
+            .map((project) => project.href)
+            .filter((href) => href.startsWith("/") && !href.startsWith("//") && !href.includes("#")),
           ...getPosts().map((entry) => `/blog/${entry.slug}`),
         ])
       : null,
