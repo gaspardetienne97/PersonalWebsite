@@ -4,6 +4,7 @@ import { mdsvex } from "mdsvex";
 import adapter from "@sveltejs/adapter-node";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
+import { imagetools } from "vite-imagetools";
 import { withPwa } from "@vite-pwa/sveltekit";
 import { defineConfig, type UserConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
@@ -85,6 +86,7 @@ const highlightCodeBlock = (code: string, { lang = "" }: { lang?: string | null 
 export default defineConfig(({ command, isSsrBuild }): UserConfig => ({
   plugins: [
     tailwindcss(),
+    imagetools(),
     // Translations: compiles project.inlang and messages/ into @repo/i18n (so the
     // workspace packages can use them too) on every dev start and build. A
     // production build gives each message its own module so a page ships only

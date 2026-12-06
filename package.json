@@ -83,6 +83,7 @@
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-imagetools": "catalog:",
     "vite-plugin-devtools-json": "catalog:",
     "vite-plugin-pwa": "catalog:",
     "vite-plus": "catalog:",

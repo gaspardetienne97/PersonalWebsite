@@ -85,6 +85,7 @@ catalog:
   typescript-eslint: ^8.57.0
   vexflow: ^5.6.0
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
+  vite-imagetools: ^12.0.2
   vite-plugin-devtools-json: ^1.1.2
   vite-plugin-pwa: ^2.0.0
   vite-plus: 1.7.0

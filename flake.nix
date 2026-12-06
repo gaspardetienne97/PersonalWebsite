@@ -42,7 +42,7 @@
         version = "0.1.0";
         inherit src;
         fetcherVersion = 2;
-        hash = "sha256-qYC+uL5iHWJSFMnGC015jjHjFA7ZbMmEIkoUzyM2HYc=";
+        hash = "sha256-G2lhlCWxYlSUxOuo5WXQvDcwNxnqdUtnim0YShCKMLI=";
       };
 
       web = pkgs.stdenv.mkDerivation {
