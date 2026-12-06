@@ -106,6 +106,15 @@
           # broke the build.
           cp -R packages "$out/lib/packages"
 
+          # The database schema lives in TypeScript and there are no generated
+          # migrations, so the deploy pushes it with drizzle-kit. `build`
+          # cannot describe the schema, so ship the two files drizzle-kit
+          # needs; schema.ts imports only drizzle-orm/pg-core, so that is all.
+          # Without these, sign-in fails at runtime with
+          # relation "auth_verification" does not exist.
+          install -D drizzle.config.ts "$out/lib/drizzle.config.ts"
+          install -D src/lib/server/db/schema.ts "$out/lib/src/lib/server/db/schema.ts"
+
           cat > "$out/bin/personal-website" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
