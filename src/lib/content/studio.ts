@@ -53,29 +53,41 @@ export type ImageEntry = Common & {
 export type VideoEntry = Common & { poster?: string; src?: string; youtubeId?: string };
 export type AudioEntry = Common & { cover?: string; src?: string; embed?: string };
 
+// Extensions in both cases: phones and cameras name files IMG_1234.JPG. The
+// sources are often lossy already, so the viewer's copy is encoded at quality 90
+// (the grid's small copy keeps the default).
 const files = import.meta.glob<StudioFile>("/src/content/studio/*/*.json", {
   eager: true,
   import: "default",
 });
-const smalls = import.meta.glob<ImageMeta>("/src/content/studio/*/*.{webp,png,jpg,jpeg,avif}", {
-  eager: true,
-  query: "?w=720&format=webp&as=metadata",
-  import: "default",
-});
-const larges = import.meta.glob<string>("/src/content/studio/*/*.{webp,png,jpg,jpeg,avif}", {
-  eager: true,
-  query: "?w=1600&format=webp",
-  import: "default",
-});
+const smalls = import.meta.glob<ImageMeta>(
+  "/src/content/studio/*/*.{webp,png,jpg,jpeg,avif,WEBP,PNG,JPG,JPEG,AVIF}",
+  {
+    eager: true,
+    query: "?w=720&format=webp&as=metadata",
+    import: "default",
+  },
+);
+const larges = import.meta.glob<string>(
+  "/src/content/studio/*/*.{webp,png,jpg,jpeg,avif,WEBP,PNG,JPG,JPEG,AVIF}",
+  {
+    eager: true,
+    query: "?w=1600&format=webp&quality=90",
+    import: "default",
+  },
+);
 // Posters and covers use the resized pictures: a `?url` glob of the pictures too
 // would ship every original a third time (and the service worker would cache it).
 const media = {
   ...larges,
-  ...import.meta.glob<string>("/src/content/studio/*/*.{mp3,m4a,ogg,wav,mp4,webm}", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
+  ...import.meta.glob<string>(
+    "/src/content/studio/*/*.{mp3,m4a,ogg,wav,mp4,webm,MP3,M4A,OGG,WAV,MP4,WEBM}",
+    {
+      eager: true,
+      query: "?url",
+      import: "default",
+    },
+  ),
 };
 
 const ofKind = (kind: StudioKind) =>

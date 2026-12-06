@@ -89,8 +89,12 @@ export default defineConfig(({ command, isSsrBuild }): UserConfig => ({
     // Resizes images imported with directives (?w=720&format=webp...). A plain
     // ?url import wants the file as it is, but imagetools would still pass it
     // through sharp and re-encode it, so those are left to Vite. The public dir
-    // stays excluded, as by default.
-    imagetools({ exclude: ["public/**/*", /\?url$/] }),
+    // stays excluded, as by default. The include is imagetools' own, made
+    // case-insensitive so a camera's IMG_1234.JPG is resized too.
+    imagetools({
+      include: /^[^?]+\.(avif|gif|heif|jpeg|jpg|png|tiff|webp)(\?.*)?$/i,
+      exclude: ["public/**/*", /\?url$/],
+    }),
     // Translations: compiles project.inlang and messages/ into @repo/i18n (so the
     // workspace packages can use them too) on every dev start and build. A
     // production build gives each message its own module so a page ships only

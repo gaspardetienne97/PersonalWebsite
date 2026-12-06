@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STUDIO, STUDIO_KINDS, kindsByWork, newestByKind, zoomSteps } from "./studio";
+import { getLocale, overwriteGetLocale } from "@repo/i18n/runtime.js";
 
 describe("kindsByWork", () => {
   const kinds = kindsByWork();
@@ -45,5 +46,44 @@ describe("zoomSteps", () => {
   it("always offers the first step, even for a picture already near its own size", () => {
     expect(zoomSteps(1000, 1600)).toEqual([2]);
     expect(zoomSteps(1500, 1600)).toEqual([2]);
+  });
+});
+
+describe("the drawings, read from src/content/studio/drawings", () => {
+  const drawings = STUDIO.drawings;
+  const byId = (id: string) => drawings.find((item) => item.media.id === id)!;
+
+  it("keeps every drawing, in its order", () => {
+    expect(drawings.map((item) => item.media.id)).toEqual([
+      "trace-maze",
+      "lattice",
+      "thicket",
+      "shards",
+      "vase",
+      "red-fold",
+      "curtain",
+      "paisley",
+      "net",
+    ]);
+  });
+
+  it("gives a small picture no bigger than its own pixels", () => {
+    const vase = byId("vase").media;
+    if (vase.type !== "image") throw new Error("vase should be an image");
+    expect([vase.width, vase.height]).toEqual([621, 909]);
+  });
+
+  it("reads its title through the typed entry, in the current language", () => {
+    const paisley = byId("paisley").media;
+    expect(paisley.type).toBe("image");
+    expect(paisley.title).toBe("Paisley");
+    const original = getLocale;
+    try {
+      overwriteGetLocale(() => "fr");
+      expect(paisley.title).toBe("Cachemire");
+    } finally {
+      overwriteGetLocale(original);
+    }
+    expect(paisley.title).toBe("Paisley");
   });
 });
