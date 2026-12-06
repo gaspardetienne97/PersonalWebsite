@@ -1,8 +1,11 @@
 /**
- * Builds the Studio's entries from its content files (src/content/studio/<kind>/),
- * given the glob tables Vite makes of them. Pure, so the tests can hand it tables.
+ * Builds the Studio's entries and the projects from their content files
+ * (src/content/studio/<kind>/ and src/content/projects/), given the glob tables
+ * Vite makes of them. Pure, so the tests can hand it tables.
  */
 import { pick, requireFields, type Localized } from "./localize";
+import { PROJECT_ICONS, type ProjectIconName } from "./icons";
+import type { Project } from "./projects";
 import type { AudioEntry, ImageEntry, VideoEntry } from "./studio";
 
 /** What imagetools gives for `?as=metadata`. */
@@ -124,5 +127,55 @@ export function audioEntries(
       embed: file.en.embed,
       cover: mediaUrl(path, file.en.cover, media),
     });
+  });
+}
+
+/** The fields of a project file (src/content/projects/<slug>.json). */
+export type ProjectFields = {
+  title: string;
+  summary: string;
+  description: string;
+  href: string;
+  fullscreen?: boolean;
+  stack?: string[];
+  /** A name from PROJECT_ICONS. */
+  icon: string;
+  colors?: string[];
+  cover?: string;
+  year?: number;
+  order?: number;
+  published?: boolean;
+};
+
+export function projectEntries(
+  files: Record<string, Localized<ProjectFields>>,
+  covers: Record<string, string>,
+  locale: () => string,
+): Project[] {
+  return published(files).map(([path, file]) => {
+    requireFields(path, file.en, ["title", "summary", "description", "href", "icon"]);
+    // Own keys only, so "constructor" and the like don't resolve to something inherited.
+    const name = file.en.icon;
+    if (!Object.hasOwn(PROJECT_ICONS, name)) throw new Error(`${path}: unknown icon "${name}"`);
+    const text = () => pick(file, locale());
+    return {
+      slug: idOf(path),
+      get title() {
+        return text().title;
+      },
+      get summary() {
+        return text().summary;
+      },
+      get description() {
+        return text().description;
+      },
+      href: file.en.href,
+      fullscreen: file.en.fullscreen ?? false,
+      stack: file.en.stack ?? [],
+      icon: PROJECT_ICONS[name as ProjectIconName],
+      colors: file.en.colors ?? [],
+      cover: mediaUrl(path, file.en.cover, covers),
+      year: file.en.year,
+    };
   });
 }

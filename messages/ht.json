@@ -133,16 +133,6 @@
   "studio_view": "Gade",
   "viewer_zoom_level": "{level}×",
 
-  "project_woodshed_summary": "Yon sal pratik pou pyano, gita, ukulele, sentetizè a van ak pad.",
-  "project_woodshed_description": "Woodshed koute w nan mikwofòn nan oswa nan MIDI, li jwe avè w, epi li fè pratik ou tounen chemen aprantisaj: edikasyon zòrèy, ritm, gam, pozisyon akò ak chante, ak yon pwogrè ou ka wè.",
-  "project_narrator_summary": "Li PDFs, EPUBs ak tèks awotvwa, epi chak mo klere pandan l ap li.",
-  "project_narrator_description": "Mete yon liv oswa kole yon atik epi Narrator li l pou ou, mo pa mo an evidans. Li sèvi ak vwa sistèm ou oswa yon vwa newonal ki mache nèt nan navigatè a.",
-  "project_listplay_summary": "Lis mizik Spotify mwen yo, ak yon lis chak mwa ak chante m pi koute yo.",
-  "project_listplay_description": "Yon ti kliyan pou Spotify Web API: konekte, gade lis mizik ou yo, epi fè yon lis ak chante ou te pi koute mwa sa a.",
-  "project_site_title": "Sit sa a",
-  "project_site_summary": "Sit w ap gade a, ki ebèje sou homelab mwen.",
-  "project_site_description": "SvelteKit ak Svelte 5 sou yon sèvè Node nan homelab mwen, bati ak yon Nix flake. Sikui entwo a trase an dirèk nan navigatè w chak fwa ou vizite.",
-
   "about_meta": "Apwopo Gaspard Michel Etienne, yon enjenyè lojisyèl full-stack nan Boston, ak apwopo sit sa a.",
   "about_title": "Bonjou, mwen se Gaspard.",
   "about_lede": "Mwen se yon enjenyè lojisyèl full-stack ki baze nan Boston. Mwen pase karyè m ap bati aplikasyon web moun konte sou yo nan travay lajounen, epi aswè m ap bati zouti amizan mwen menm mwen bezwen.",

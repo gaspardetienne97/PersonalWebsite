@@ -133,16 +133,6 @@
   "studio_view": "View",
   "viewer_zoom_level": "{level}×",
 
-  "project_woodshed_summary": "A practice room for piano, guitar, ukulele, wind synth and pads.",
-  "project_woodshed_description": "Woodshed listens through the microphone or MIDI, plays along, and turns practice into learning paths: ear training, rhythm, scales, voicings and songs, with progress you can see.",
-  "project_narrator_summary": "Reads PDFs, EPUBs and text aloud with the words lit up as it goes.",
-  "project_narrator_description": "Drop in a book or paste an article and Narrator reads it to you, highlighting each word. It uses your system voices or a neural voice that runs entirely in the browser.",
-  "project_listplay_summary": "My Spotify playlists, plus a monthly playlist of my top songs.",
-  "project_listplay_description": "A small client for the Spotify Web API: sign in, browse your playlists, and build a playlist from the songs you played most this month.",
-  "project_site_title": "This website",
-  "project_site_summary": "The site you're on, self-hosted on my homelab.",
-  "project_site_description": "SvelteKit and Svelte 5 on a Node server in my homelab, built with a Nix flake. The intro circuits are routed live in your browser each time you visit.",
-
   "about_meta": "About Gaspard Michel Etienne, a full-stack software engineer in Boston, and about this website.",
   "about_title": "Hi, I'm Gaspard.",
   "about_lede": "I'm a full-stack software engineer based in Boston. I've spent my career building web applications that people rely on at work during the day, and my evenings building fun tools I want for myself.",

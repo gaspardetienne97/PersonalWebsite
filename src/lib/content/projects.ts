@@ -1,12 +1,12 @@
-import Piano from "@lucide/svelte/icons/piano";
-import AudioLines from "@lucide/svelte/icons/audio-lines";
-import ListMusic from "@lucide/svelte/icons/list-music";
-import CircuitBoard from "@lucide/svelte/icons/circuit-board";
-import { MARKERS } from "#lib/circuit/router.ts";
-import woodshedCover from "#lib/images/projects/woodshed.webp";
-import narratorCover from "#lib/images/projects/narrator.webp";
-import siteCover from "#lib/images/projects/this-website.webp";
-import { m } from "@repo/i18n/messages.js";
+/**
+ * The projects, one JSON file each in src/content/projects/ (all languages), next
+ * to its cover picture. Add or edit them at /admin or by hand; `icon` names one of
+ * PROJECT_ICONS (icons.ts).
+ */
+import type Piano from "@lucide/svelte/icons/piano";
+import { getLocale } from "@repo/i18n/runtime.js";
+import { projectEntries, type ProjectFields } from "./entries";
+import type { Localized } from "./localize";
 
 export type Project = {
   slug: string;
@@ -26,7 +26,7 @@ export type Project = {
   /** Trace colours for the cover art. */
   colors: string[];
   /**
-   * A square picture of the project (about 720px, in src/lib/images/projects/):
+   * A square picture of the project (about 720px, in src/content/projects/):
    * a tight crop of one interaction that still reads at tile size, not a whole
    * screen. Without one the cover is generated circuit art.
    */
@@ -35,73 +35,19 @@ export type Project = {
   year?: number;
 };
 
-export const projects: Project[] = [
+const files = import.meta.glob<Localized<ProjectFields>>("/src/content/projects/*.json", {
+  eager: true,
+  import: "default",
+});
+// Extensions in both cases, as in studio.ts. Covers are resized to the 720px the
+// tiles need.
+const covers = import.meta.glob<string>(
+  "/src/content/projects/*.{webp,png,jpg,jpeg,avif,WEBP,PNG,JPG,JPEG,AVIF}",
   {
-    slug: "woodshed",
-    title: "Woodshed",
-    get summary() {
-      return m.project_woodshed_summary();
-    },
-    get description() {
-      return m.project_woodshed_description();
-    },
-    href: "/music",
-    fullscreen: true,
-    stack: ["Svelte 5", "Web Audio", "Web MIDI", "Tone.js", "IndexedDB"],
-    icon: Piano,
-    colors: [MARKERS.yellow, MARKERS.red, MARKERS.green, MARKERS.violet],
-    cover: woodshedCover,
-    year: 2026,
+    eager: true,
+    query: "?w=720&format=webp",
+    import: "default",
   },
-  {
-    slug: "narrator",
-    title: "Narrator",
-    get summary() {
-      return m.project_narrator_summary();
-    },
-    get description() {
-      return m.project_narrator_description();
-    },
-    href: "/pdf",
-    fullscreen: true,
-    stack: ["PDF.js", "Kokoro TTS", "WebGPU", "Svelte 5"],
-    icon: AudioLines,
-    colors: ["#1291fa", "#a21fb8", "#ff0c0d", MARKERS.blue],
-    cover: narratorCover,
-    year: 2026,
-  },
-  {
-    slug: "listplay",
-    title: "Listplay",
-    get summary() {
-      return m.project_listplay_summary();
-    },
-    get description() {
-      return m.project_listplay_description();
-    },
-    href: "/listplay",
-    fullscreen: false,
-    stack: ["Spotify Web API", "OAuth PKCE", "SvelteKit"],
-    icon: ListMusic,
-    colors: [MARKERS.green, MARKERS.blue, MARKERS.yellow],
-    year: 2025,
-  },
-  {
-    slug: "this-website",
-    get title() {
-      return m.project_site_title();
-    },
-    get summary() {
-      return m.project_site_summary();
-    },
-    get description() {
-      return m.project_site_description();
-    },
-    href: "/about#this-website",
-    fullscreen: false,
-    stack: ["SvelteKit", "Tailwind CSS", "PostgreSQL", "Nix"],
-    icon: CircuitBoard,
-    colors: ["#2bc4ff", "#c531f2", "#ff1f2a", "#ff6fa6"],
-    cover: siteCover,
-  },
-];
+);
+
+export const projects: Project[] = projectEntries(files, covers, () => getLocale());

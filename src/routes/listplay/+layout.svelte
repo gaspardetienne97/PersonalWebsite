@@ -4,6 +4,7 @@
   import { Button } from "@repo/ui/button";
   import { Empty } from "@repo/ui/empty";
   import { name } from "#lib/config.ts";
+  import { projects } from "#lib/content/projects.ts";
   import { m } from "@repo/i18n/messages.js";
   import SideBar from "./SideBar.svelte";
   import { createSpotifyStore } from "./spotifyStore";
@@ -11,17 +12,19 @@
   let { children } = $props();
   const redirectURL = page.url.href.split("?")[0] ?? `${page.url.protocol}//${page.url.host}`;
   const spotify = createSpotifyStore(redirectURL);
+  // Its one line comes from its project file, src/content/projects/listplay.json.
+  const listplay = projects.find((project) => project.slug === "listplay");
 </script>
 
 <svelte:head>
   <title>Listplay | {name}</title>
-  <meta name="description" content={m.project_listplay_summary()} />
+  <meta name="description" content={listplay?.summary} />
 </svelte:head>
 
 <div class="gm-page listplay">
   <header class="flex flex-col gap-5">
     <h1 class="gm-title">Listplay</h1>
-    <p class="gm-lede">{m.project_listplay_summary()}</p>
+    <p class="gm-lede">{listplay?.summary}</p>
   </header>
 
   {#await spotify.isAuthenticated() then signedIn}
