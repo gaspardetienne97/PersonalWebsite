@@ -97,6 +97,9 @@
           # devDependencies. `pnpm prune --prod` would be the fix but it hangs
           # in the sandbox, seemingly reaching for the registry, so the fat
           # copy stands for now.
+          # The build's caches (imagetools keeps every image it made there) are
+          # not part of the app.
+          rm -rf node_modules/.cache
           cp -R node_modules "$out/lib/node_modules"
 
           # Every workspace package, not a hand-picked list: node_modules holds

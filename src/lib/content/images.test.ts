@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 // The Studio's pictures are resized at build time. This proves the image pipeline
-// (vite-imagetools + sharp) runs here, and in CI and the Nix build.
+// (vite-imagetools + sharp) works in the tests. The Nix build proves sharp loads
+// there; real transforms run in the build once the Studio imports resized images.
 // imagetools 12 never upscales unless asked to (`allowUpscale`), so no directive
 // is needed to keep a small picture from being blown up.
 const smalls = import.meta.glob<{ src: string; width: number; height: number; format: string }>(
@@ -11,6 +12,7 @@ const smalls = import.meta.glob<{ src: string; width: number; height: number; fo
 
 describe("image pipeline", () => {
   it("resizes to 720px wide and reports the size", async () => {
+    expect(Object.keys(smalls)).toHaveLength(1);
     const [meta] = Object.values(smalls);
     expect(meta.width).toBe(720);
     expect(meta.height).toBeGreaterThan(0);
