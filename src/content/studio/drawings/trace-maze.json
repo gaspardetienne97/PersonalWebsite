@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "trace-maze.webp",
+    "order": 1,
+    "published": true,
+    "title": "Trace maze",
+    "alt": "Dense parallel lines in red, blue, green, violet and yellow winding through a tall rectangle like circuit traces."
+  },
+  "es": {
+    "title": "Laberinto de pistas",
+    "alt": "Líneas paralelas densas en rojo, azul, verde, violeta y amarillo que serpentean por un rectángulo alto como pistas de circuito."
+  },
+  "fr": {
+    "title": "Labyrinthe de pistes",
+    "alt": "Des lignes parallèles serrées, rouges, bleues, vertes, violettes et jaunes, serpentent dans un grand rectangle comme les pistes d’un circuit."
+  },
+  "ht": {
+    "title": "Labirent tras",
+    "alt": "Liy paralèl byen sere an wouj, ble, vèt, vyolèt ak jòn k ap tòde nan yon rektang wo tankou tras yon sikui."
+  }
+}

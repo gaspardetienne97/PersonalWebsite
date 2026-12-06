@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "paisley.webp",
+    "order": 8,
+    "published": true,
+    "title": "Paisley",
+    "alt": "A paisley-like curl outlined in parallel red, green, violet and blue lines with small spirals inside."
+  },
+  "es": {
+    "title": "Paisley",
+    "alt": "Una voluta estilo paisley delineada con líneas paralelas rojas, verdes, violetas y azules, con pequeñas espirales dentro."
+  },
+  "fr": {
+    "title": "Cachemire",
+    "alt": "Une volute façon motif cachemire, cernée de lignes parallèles rouges, vertes, violettes et bleues, avec de petites spirales à l’intérieur."
+  },
+  "ht": {
+    "title": "Paisley",
+    "alt": "Yon fòm boukle tankou yon motif paisley, trase ak liy paralèl wouj, vèt, vyolèt ak ble, ak ti espiral anndan l."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "en": {
+    "href": "/listplay",
+    "fullscreen": false,
+    "stack": ["Spotify Web API", "OAuth PKCE", "SvelteKit"],
+    "icon": "list-music",
+    "colors": ["#2e8b4a", "#4f6ff5", "#f2b705"],
+    "year": 2025,
+    "order": 3,
+    "published": true,
+    "title": "Listplay",
+    "summary": "My Spotify playlists, plus a monthly playlist of my top songs.",
+    "description": "A small client for the Spotify Web API: sign in, browse your playlists, and build a playlist from the songs you played most this month."
+  },
+  "es": {
+    "summary": "Mis playlists de Spotify, más una playlist mensual con mis canciones más escuchadas.",
+    "description": "Un pequeño cliente para la Web API de Spotify: inicia sesión, explora tus playlists y arma una con las canciones que más escuchaste este mes."
+  },
+  "fr": {
+    "summary": "Mes playlists Spotify, plus une playlist mensuelle de mes titres les plus écoutés.",
+    "description": "Un petit client pour l’API Web de Spotify : connectez-vous, parcourez vos playlists et créez une playlist avec les titres que vous avez le plus écoutés ce mois-ci."
+  },
+  "ht": {
+    "summary": "Lis mizik Spotify mwen yo, ak yon lis chak mwa ak chante m pi koute yo.",
+    "description": "Yon ti kliyan pou Spotify Web API: konekte, gade lis mizik ou yo, epi fè yon lis ak chante ou te pi koute mwa sa a."
+  }
+}

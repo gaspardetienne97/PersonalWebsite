@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "shards.webp",
+    "order": 4,
+    "published": true,
+    "title": "Shards",
+    "alt": "Overlapping triangles and zigzags in blue, violet, red and green around two eye-like circles."
+  },
+  "es": {
+    "title": "Fragmentos",
+    "alt": "Triángulos y zigzags superpuestos en azul, violeta, rojo y verde alrededor de dos círculos que parecen ojos."
+  },
+  "fr": {
+    "title": "Éclats",
+    "alt": "Des triangles et des zigzags superposés, bleus, violets, rouges et verts, autour de deux cercles en forme d’yeux."
+  },
+  "ht": {
+    "title": "Ekla",
+    "alt": "Triyang ak zigzag ki chevoche an ble, vyolèt, wouj ak vèt otou de sèk ki sanble ak je."
+  }
+}

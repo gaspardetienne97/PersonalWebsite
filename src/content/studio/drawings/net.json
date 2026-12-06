@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "net.webp",
+    "order": 9,
+    "published": true,
+    "title": "Net",
+    "alt": "Black lines and knots stretched across a grid like a net, with a solid black shape in the corner."
+  },
+  "es": {
+    "title": "Red",
+    "alt": "Líneas y nudos negros tendidos sobre una cuadrícula como una red, con una forma negra sólida en la esquina."
+  },
+  "fr": {
+    "title": "Filet",
+    "alt": "Des lignes et des nœuds noirs tendus sur une grille comme un filet, avec une forme noire pleine dans le coin."
+  },
+  "ht": {
+    "title": "Filè",
+    "alt": "Liy nwa ak ne ki lonje sou yon griy tankou yon filè, ak yon fòm nwa plen nan kwen an."
+  }
+}

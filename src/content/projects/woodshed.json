@@ -1,0 +1,28 @@
+{
+  "en": {
+    "href": "/music",
+    "fullscreen": true,
+    "stack": ["Svelte 5", "Web Audio", "Web MIDI", "Tone.js", "IndexedDB"],
+    "icon": "piano",
+    "colors": ["#f2b705", "#e8452c", "#2e8b4a", "#a35be0"],
+    "cover": "woodshed.webp",
+    "year": 2026,
+    "order": 1,
+    "published": true,
+    "title": "Woodshed",
+    "summary": "A practice room for piano, guitar, ukulele, wind synth and pads.",
+    "description": "Woodshed listens through the microphone or MIDI, plays along, and turns practice into learning paths: ear training, rhythm, scales, voicings and songs, with progress you can see."
+  },
+  "es": {
+    "summary": "Una sala de práctica para piano, guitarra, ukelele, sintetizador de viento y pads.",
+    "description": "Woodshed escucha por el micrófono o MIDI, toca contigo y convierte la práctica en rutas de aprendizaje: entrenamiento auditivo, ritmo, escalas, voicings y canciones, con un progreso que puedes ver."
+  },
+  "fr": {
+    "summary": "Une salle de répétition pour piano, guitare, ukulélé, synthétiseur à vent et pads.",
+    "description": "Woodshed écoute par le micro ou en MIDI, joue avec vous et transforme la pratique en parcours d’apprentissage : oreille, rythme, gammes, voicings et morceaux, avec des progrès bien visibles."
+  },
+  "ht": {
+    "summary": "Yon sal pratik pou pyano, gita, ukulele, sentetizè a van ak pad.",
+    "description": "Woodshed koute w nan mikwofòn nan oswa nan MIDI, li jwe avè w, epi li fè pratik ou tounen chemen aprantisaj: edikasyon zòrèy, ritm, gam, pozisyon akò ak chante, ak yon pwogrè ou ka wè."
+  }
+}

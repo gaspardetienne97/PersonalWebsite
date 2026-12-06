@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "vase.webp",
+    "order": 5,
+    "published": true,
+    "title": "Flowers in a striped vase",
+    "alt": "A green branching stem with blue flowers in a vase striped red, violet and blue."
+  },
+  "es": {
+    "title": "Flores en un jarrón a rayas",
+    "alt": "Un tallo verde ramificado con flores azules en un jarrón con rayas rojas, violetas y azules."
+  },
+  "fr": {
+    "title": "Fleurs dans un vase rayé",
+    "alt": "Une tige verte ramifiée aux fleurs bleues, dans un vase rayé de rouge, de violet et de bleu."
+  },
+  "ht": {
+    "title": "Flè nan yon vaz ak ray",
+    "alt": "Yon tij vèt ak branch epi flè ble nan yon vaz ki gen ray wouj, vyolèt ak ble."
+  }
+}

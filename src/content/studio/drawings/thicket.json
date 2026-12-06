@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "thicket.webp",
+    "order": 3,
+    "published": true,
+    "title": "Thicket",
+    "alt": "Black ink strokes sweeping across a vertical grid, with a dense starburst on the right."
+  },
+  "es": {
+    "title": "Maleza",
+    "alt": "Trazos de tinta negra que barren una cuadrícula vertical, con un estallido denso a la derecha."
+  },
+  "fr": {
+    "title": "Fourré",
+    "alt": "Des traits d’encre noire balaient une grille verticale, avec un dense éclat rayonnant sur la droite."
+  },
+  "ht": {
+    "title": "Raje",
+    "alt": "Kou lank nwa ki baleye yon griy vètikal, ak yon eklat liy byen sere sou bò dwat."
+  }
+}

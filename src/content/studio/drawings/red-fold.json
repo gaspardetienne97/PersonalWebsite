@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "red-fold.webp",
+    "order": 6,
+    "published": true,
+    "title": "Red fold",
+    "alt": "Red lines forming a curling shape beside a box crossed by an hourglass of strokes."
+  },
+  "es": {
+    "title": "Pliegue rojo",
+    "alt": "Líneas rojas que forman una figura enroscada junto a una caja atravesada por un reloj de arena de trazos."
+  },
+  "fr": {
+    "title": "Pli rouge",
+    "alt": "Des lignes rouges dessinent une forme enroulée à côté d’une boîte traversée par un sablier de traits."
+  },
+  "ht": {
+    "title": "Pli wouj",
+    "alt": "Liy wouj ki fè yon fòm boukle bò kote yon bwat ak yon sabliye an liy ki travèse l."
+  }
+}

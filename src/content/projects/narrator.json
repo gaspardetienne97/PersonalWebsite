@@ -1,0 +1,28 @@
+{
+  "en": {
+    "href": "/pdf",
+    "fullscreen": true,
+    "stack": ["PDF.js", "Kokoro TTS", "WebGPU", "Svelte 5"],
+    "icon": "audio-lines",
+    "colors": ["#1291fa", "#a21fb8", "#ff0c0d", "#4f6ff5"],
+    "cover": "narrator.webp",
+    "year": 2026,
+    "order": 2,
+    "published": true,
+    "title": "Narrator",
+    "summary": "Reads PDFs, EPUBs and text aloud with the words lit up as it goes.",
+    "description": "Drop in a book or paste an article and Narrator reads it to you, highlighting each word. It uses your system voices or a neural voice that runs entirely in the browser."
+  },
+  "es": {
+    "summary": "Lee en voz alta PDFs, EPUBs y texto, iluminando las palabras a medida que avanza.",
+    "description": "Suelta un libro o pega un artículo y Narrator te lo lee, resaltando cada palabra. Usa las voces de tu sistema o una voz neuronal que corre por completo en el navegador."
+  },
+  "fr": {
+    "summary": "Lit à voix haute PDF, EPUB et textes, en surlignant les mots au fil de la lecture.",
+    "description": "Déposez un livre ou collez un article, et Narrator vous le lit en surlignant chaque mot. Il utilise les voix de votre système ou une voix neuronale qui tourne entièrement dans le navigateur."
+  },
+  "ht": {
+    "summary": "Li PDFs, EPUBs ak tèks awotvwa, epi chak mo klere pandan l ap li.",
+    "description": "Mete yon liv oswa kole yon atik epi Narrator li l pou ou, mo pa mo an evidans. Li sèvi ak vwa sistèm ou oswa yon vwa newonal ki mache nèt nan navigatè a."
+  }
+}

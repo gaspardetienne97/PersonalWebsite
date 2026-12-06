@@ -1,0 +1,138 @@
+{
+  "en": {
+    "lede": "I'm a full-stack software engineer based in Boston. I've spent my career building web applications that people rely on at work during the day, and my evenings building fun tools I want for myself.",
+    "work_intro": "I'm inquisitive. I like owning features end to end. I love digging deep to understand the problem space and working across the stack to come up with innovative solutions. From the infrastructure to the data layer, to the back end, and to the user interface, I enjoy working on each level. I love seeing the whole path, which is what allows me to craft great user experiences for clients.",
+    "outside_heading": "Outside work",
+    "outside_music": "Away from the keyboard I'm usually listening to music, playing soccer, travelling somewhere new, or experimenting in the kitchen. Music takes up the rest: I try to practise piano most days, mostly just sitting down, relaxing and jamming. I'm slowly learning a few other instruments, which is how {woodshed} started.",
+    "outside_creative": "I also doodle here and there, paint sometimes and do a ton of other things, mostly as a way to relax and connect with my creative side, which you'll find in my {studio}.",
+    "site_intro": "This site is my little corner of the internet: one place for everything I make and want to share, from apps and writing to music, drawings, paintings, photos, videos and more. It's less a polished portfolio than a workshop with the door open, so expect it to change as I build.",
+    "intro_heading": "The intro",
+    "intro_body": "The circuits on the home page are drawn fresh on every visit. A small router written for this site lays traces out from the logo on a 16 pixel grid. Traces only run straight or at 45 degrees and never touch each other, the way a circuit board autorouter works. Then the G and E of the logo slide apart and an M is routed between them. Click the initials to fold them back and route a new board.",
+    "hello_body": "Write to me about work, music, or anything you saw on this site. These are the best places to reach me.",
+    "hello_body_social": "Find me on {places} to talk about work, music, or anything you saw on this site.",
+    "work": [
+      {
+        "title": "Interfaces",
+        "body": "Svelte, React and TypeScript. I care about the details people feel and their experience using the interfaces that I build: quick loads, clear states, consistent UIs and pages that are accessible.",
+        "link": "projects"
+      },
+      {
+        "title": "APIs and data",
+        "body": "Node.js, Python, Temporal, Airflow, GraphQL and PostgreSQL. Schemas that model the domain honestly, pipelines that are reliable, and APIs that are pleasant to call.",
+        "link": ""
+      },
+      {
+        "title": "Infrastructure",
+        "body": "Containers, Kubernetes, CI and a homelab managed with Nix, where I run my own services and try ideas before they go anywhere else.",
+        "link": "this-website"
+      },
+      {
+        "title": "Tools I build for myself",
+        "body": "Woodshed, Narrator and Listplay started as things I wanted to exist: a practice room for my instruments, a way to listen to long reads, and my most-played songs turned into a monthly playlist.",
+        "link": ""
+      }
+    ]
+  },
+  "es": {
+    "lede": "Soy ingeniero de software full-stack en Boston. He pasado mi carrera creando aplicaciones web en las que la gente confía para trabajar durante el día, y mis noches creando herramientas divertidas que quiero para mí.",
+    "work_intro": "Soy curioso. Me gusta encargarme de las funcionalidades de principio a fin. Me encanta profundizar para entender el problema y trabajar en todo el stack para encontrar soluciones innovadoras. De la infraestructura a la capa de datos, al back end y a la interfaz, disfruto trabajar en cada nivel. Me encanta ver el camino completo, y eso es lo que me permite crear grandes experiencias para los clientes.",
+    "outside_heading": "Fuera del trabajo",
+    "outside_music": "Lejos del teclado, casi siempre estoy escuchando música, jugando fútbol, viajando a algún lugar nuevo o experimentando en la cocina. La música ocupa el resto: intento practicar piano casi todos los días, más que nada sentarme, relajarme e improvisar. Poco a poco estoy aprendiendo otros instrumentos, y así nació {woodshed}.",
+    "outside_creative": "También garabateo de vez en cuando, pinto a veces y hago muchísimas otras cosas, sobre todo para relajarme y conectar con mi lado creativo. Lo encontrarás en mi {studio}.",
+    "site_intro": "Este sitio es mi rinconcito de internet: un solo lugar para todo lo que hago y quiero compartir, desde apps y escritos hasta música, dibujos, pinturas, fotos, videos y más. Es menos un portafolio pulido que un taller con la puerta abierta, así que espera que cambie a medida que construyo.",
+    "intro_heading": "La intro",
+    "intro_body": "Los circuitos de la página de inicio se dibujan de nuevo en cada visita. Un pequeño router escrito para este sitio traza pistas desde el logo sobre una cuadrícula de 16 píxeles. Las pistas solo van rectas o a 45 grados y nunca se tocan, como el autorouter de una placa de circuito. Luego la G y la E del logo se separan y se traza una M entre ellas. Haz clic en las iniciales para volver a plegarlas y trazar una placa nueva.",
+    "hello_body": "Escríbeme sobre trabajo, música o cualquier cosa que viste en este sitio. Estos son los mejores lugares para encontrarme.",
+    "hello_body_social": "Encuéntrame en {places} para hablar de trabajo, música o cualquier cosa que viste en este sitio.",
+    "work": [
+      {
+        "title": "Interfaces",
+        "body": "Svelte, React y TypeScript. Me importan los detalles que la gente siente y su experiencia al usar las interfaces que construyo: cargas rápidas, estados claros, UIs consistentes y páginas accesibles.",
+        "link": "projects"
+      },
+      {
+        "title": "APIs y datos",
+        "body": "Node.js, Python, Temporal, Airflow, GraphQL y PostgreSQL. Esquemas que modelan el dominio con honestidad, pipelines confiables y APIs agradables de usar.",
+        "link": ""
+      },
+      {
+        "title": "Infraestructura",
+        "body": "Contenedores, Kubernetes, CI y un homelab administrado con Nix, donde corro mis propios servicios y pruebo ideas antes de llevarlas a otro lado.",
+        "link": "this-website"
+      },
+      {
+        "title": "Herramientas que hago para mí",
+        "body": "Woodshed, Narrator y Listplay nacieron como cosas que quería que existieran: una sala de práctica para mis instrumentos, una forma de escuchar lecturas largas y mis canciones más escuchadas convertidas en una playlist mensual.",
+        "link": ""
+      }
+    ]
+  },
+  "fr": {
+    "lede": "Je suis ingénieur logiciel full-stack, basé à Boston. J’ai passé ma carrière à créer des applications web sur lesquelles les gens comptent au travail pendant la journée, et mes soirées à concevoir des outils amusants que je voulais pour moi.",
+    "work_intro": "Je suis curieux. J’aime prendre en charge des fonctionnalités de bout en bout. J’adore approfondir un problème pour bien le comprendre et travailler sur toute la pile technique pour trouver des solutions innovantes. De l’infrastructure à la couche de données, en passant par le back-end et l’interface, j’aime travailler à chaque niveau. J’aime voir le chemin en entier : c’est ce qui me permet de concevoir de belles expériences pour les clients.",
+    "outside_heading": "En dehors du travail",
+    "outside_music": "Loin du clavier, j’écoute en général de la musique, je joue au football, je découvre un nouvel endroit ou j’expérimente en cuisine. La musique occupe le reste : j’essaie de jouer du piano presque tous les jours, surtout pour m’asseoir, me détendre et improviser. J’apprends doucement quelques autres instruments, et c’est ainsi qu’est né {woodshed}.",
+    "outside_creative": "Je gribouille aussi de temps en temps, je peins parfois et je fais plein d’autres choses, surtout pour me détendre et renouer avec mon côté créatif. Vous trouverez tout cela dans mon {studio}.",
+    "site_intro": "Ce site, c’est mon petit coin d’internet : un seul endroit pour tout ce que je crée et veux partager, des applications et des textes à la musique, aux dessins, aux peintures, aux photos, aux vidéos et plus encore. C’est moins un portfolio soigné qu’un atelier porte ouverte, alors attendez-vous à ce qu’il évolue au fil de mes projets.",
+    "intro_heading": "L’introduction",
+    "intro_body": "Les circuits de la page d’accueil sont redessinés à chaque visite. Un petit routeur écrit pour ce site trace des pistes à partir du logo sur une grille de 16 pixels. Les pistes vont seulement tout droit ou à 45 degrés et ne se touchent jamais, comme avec l’autorouteur d’un circuit imprimé. Puis le G et le E du logo s’écartent et un M est routé entre les deux. Cliquez sur les initiales pour les replier et router un nouveau circuit.",
+    "hello_body": "Écrivez-moi au sujet du travail, de la musique ou de tout ce que vous avez vu sur ce site. Voici les meilleurs endroits pour me joindre.",
+    "hello_body_social": "Retrouvez-moi sur {places} pour parler du travail, de la musique ou de tout ce que vous avez vu sur ce site.",
+    "work": [
+      {
+        "title": "Interfaces",
+        "body": "Svelte, React et TypeScript. Je soigne les détails que les gens ressentent et leur expérience des interfaces que je construis : chargements rapides, états clairs, UI cohérentes et pages accessibles.",
+        "link": "projects"
+      },
+      {
+        "title": "API et données",
+        "body": "Node.js, Python, Temporal, Airflow, GraphQL et PostgreSQL. Des schémas qui modélisent fidèlement le domaine, des pipelines fiables et des API agréables à appeler.",
+        "link": ""
+      },
+      {
+        "title": "Infrastructure",
+        "body": "Conteneurs, Kubernetes, CI et un homelab géré avec Nix, où je fais tourner mes propres services et teste des idées avant qu’elles n’aillent ailleurs.",
+        "link": "this-website"
+      },
+      {
+        "title": "Les outils que je crée pour moi",
+        "body": "Woodshed, Narrator et Listplay sont nés de choses que je voulais voir exister : une salle de répétition pour mes instruments, une façon d’écouter les textes longs, et mes titres les plus écoutés transformés en playlist mensuelle.",
+        "link": ""
+      }
+    ]
+  },
+  "ht": {
+    "lede": "Mwen se yon enjenyè lojisyèl full-stack ki baze nan Boston. Mwen pase karyè m ap bati aplikasyon web moun konte sou yo nan travay lajounen, epi aswè m ap bati zouti amizan mwen menm mwen bezwen.",
+    "work_intro": "Mwen kirye. Mwen renmen pran yon fonksyonalite an chaj de bout an bout. Mwen renmen fouye fon pou m konprann pwoblèm nan epi travay sou tout stack la pou m jwenn solisyon inovatè. Depi enfrastrikti a, rive nan kouch done yo, back end la ak entèfas itilizatè a, mwen pran plezi travay nan chak nivo. Mwen renmen wè tout chemen an, se sa ki pèmèt mwen kreye bèl eksperyans pou kliyan yo.",
+    "outside_heading": "Andeyò travay",
+    "outside_music": "Lè m pa devan klavye a, anjeneral m ap koute mizik, jwe foutbòl, vwayaje yon kote ki nouvo, oswa fè eksperyans nan kizin nan. Mizik pran rès tan an: mwen eseye pratike pyano prèske chak jou, sitou chita, detann mwen epi jwe sa k vin nan tèt mwen. M ap aprann kèk lòt enstriman tou dousman, se konsa {woodshed} te kòmanse.",
+    "outside_creative": "Mwen fè ti grifonaj de tanzantan, mwen penn pafwa epi m fè yon pakèt lòt bagay, sitou pou m detann mwen epi rete konekte ak bò kreyatif mwen. W ap jwenn tout sa nan {studio} mwen.",
+    "site_intro": "Sit sa a se ti kwen pa m sou entènèt la: yon sèl kote pou tout sa m fè epi m vle pataje, depi app ak ekriti rive nan mizik, desen, penti, foto, videyo ak plis ankò. Li plis yon atelye ak pòt la louvri pase yon pòtfolyo byen poli, kidonk atann ou l ap chanje pandan m ap bati.",
+    "intro_heading": "Entwo a",
+    "intro_body": "Sikui ki sou paj akèy la desine tou nèf chak fwa w vizite. Yon ti routè mwen ekri pou sit sa a trase tras yo soti nan logo a sou yon griy 16 piksèl. Tras yo mache sèlman tou dwat oswa a 45 degre epi yo pa janm touche youn ak lòt, menm jan ak otoroutè yon kat sikui. Apre sa, G ak E logo a glise separe epi yon M vin trase ant yo. Klike sou inisyal yo pou pliye yo tounen epi trase yon nouvo kat.",
+    "hello_body": "Ekri m sou travay, mizik, oswa nenpòt bagay ou wè sou sit sa a. Men pi bon kote pou jwenn mwen.",
+    "hello_body_social": "Jwenn mwen sou {places} pou n pale sou travay, mizik, oswa nenpòt bagay ou wè sou sit sa a.",
+    "work": [
+      {
+        "title": "Entèfas",
+        "body": "Svelte, React ak TypeScript. Mwen okipe detay moun santi yo ak eksperyans yo lè y ap sèvi ak entèfas mwen bati: paj ki chaje vit, eta ki klè, UI ki konsistan ak paj ki aksesib.",
+        "link": "projects"
+      },
+      {
+        "title": "API ak done",
+        "body": "Node.js, Python, Temporal, Airflow, GraphQL ak PostgreSQL. Chema ki modle domèn nan onètman, pipeline ki fyab, ak API ki agreyab pou rele.",
+        "link": ""
+      },
+      {
+        "title": "Enfrastrikti",
+        "body": "Kontenè, Kubernetes, CI ak yon homelab mwen jere ak Nix, kote m fè pwòp sèvis mwen yo mache epi m eseye ide anvan yo ale yon lòt kote.",
+        "link": "this-website"
+      },
+      {
+        "title": "Zouti m bati pou tèt mwen",
+        "body": "Woodshed, Narrator ak Listplay te kòmanse kòm bagay mwen te vle ki egziste: yon sal pratik pou enstriman m yo, yon fason pou m koute tèks long, ak chante m pi koute yo tounen yon lis mizik chak mwa.",
+        "link": ""
+      }
+    ]
+  }
+}

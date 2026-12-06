@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "curtain.webp",
+    "order": 7,
+    "published": true,
+    "title": "Curtain",
+    "alt": "Vertical coloured lines above a curved, layered shape drawn in red, green, violet and blue."
+  },
+  "es": {
+    "title": "Cortina",
+    "alt": "Líneas verticales de colores sobre una figura curva en capas, dibujada en rojo, verde, violeta y azul."
+  },
+  "fr": {
+    "title": "Rideau",
+    "alt": "Des lignes verticales colorées au-dessus d’une forme courbe en strates, tracée en rouge, vert, violet et bleu."
+  },
+  "ht": {
+    "title": "Rido",
+    "alt": "Liy koulè vètikal anwo yon fòm koube an kouch, desine an wouj, vèt, vyolèt ak ble."
+  }
+}

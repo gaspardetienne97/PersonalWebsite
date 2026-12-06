@@ -1,0 +1,30 @@
+{
+  "en": {
+    "href": "/about#this-website",
+    "fullscreen": false,
+    "stack": ["SvelteKit", "Tailwind CSS", "PostgreSQL", "Nix"],
+    "icon": "circuit-board",
+    "colors": ["#2bc4ff", "#c531f2", "#ff1f2a", "#ff6fa6"],
+    "cover": "this-website.webp",
+    "order": 4,
+    "published": true,
+    "title": "This website",
+    "summary": "The site you're on, self-hosted on my homelab.",
+    "description": "SvelteKit and Svelte 5 on a Node server in my homelab, built with a Nix flake. The intro circuits are routed live in your browser each time you visit."
+  },
+  "es": {
+    "title": "Este sitio web",
+    "summary": "El sitio en el que estás, alojado en mi homelab.",
+    "description": "SvelteKit y Svelte 5 en un servidor Node de mi homelab, construido con un flake de Nix. Los circuitos de la intro se trazan en vivo en tu navegador cada vez que entras."
+  },
+  "fr": {
+    "title": "Ce site",
+    "summary": "Le site sur lequel vous vous trouvez, hébergé dans mon homelab.",
+    "description": "SvelteKit et Svelte 5 sur un serveur Node dans mon homelab, construit avec un flake Nix. Les circuits de l’introduction sont routés en direct dans votre navigateur à chaque visite."
+  },
+  "ht": {
+    "title": "Sit sa a",
+    "summary": "Sit w ap gade a, ki ebèje sou homelab mwen.",
+    "description": "SvelteKit ak Svelte 5 sou yon sèvè Node nan homelab mwen, bati ak yon Nix flake. Sikui entwo a trase an dirèk nan navigatè w chak fwa ou vizite."
+  }
+}

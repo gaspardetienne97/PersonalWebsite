@@ -1,0 +1,21 @@
+{
+  "en": {
+    "image": "lattice.webp",
+    "order": 2,
+    "published": true,
+    "title": "Lattice",
+    "alt": "Thick black lines joining points into triangles over a ruled background."
+  },
+  "es": {
+    "title": "Celosía",
+    "alt": "Líneas negras gruesas que unen puntos en triángulos sobre un fondo rayado."
+  },
+  "fr": {
+    "title": "Treillis",
+    "alt": "Des traits noirs épais relient des points en triangles sur un fond ligné."
+  },
+  "ht": {
+    "title": "Grilaj",
+    "alt": "Liy nwa epè ki konekte pwen yo pou fè triyang sou yon fon ki gen liy."
+  }
+}
