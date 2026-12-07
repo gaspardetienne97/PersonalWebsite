@@ -22,6 +22,7 @@ import {
   BETTER_AUTH_SECRET,
   DATABASE_URL,
   MUSIC_LOGIN,
+  CMS_OWNER_EMAILS,
 } from "$app/env/private";
 
 import { betterAuth } from "better-auth";
@@ -30,6 +31,7 @@ import { genericOAuth } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db/index.ts";
 import * as schema from "#lib/server/db/schema.ts";
+import { isOwnerEmail, parseOwnerEmails } from "#lib/cms/owner.ts";
 
 export const AUTHENTIK = "authentik";
 
@@ -102,3 +104,10 @@ export const authentikConfigured = () => getAuth() !== null && authentikProvider
 /** This deployment keeps the music app behind a login. Off by default, so local dev and the
  * e2e preview run without a database. */
 export const musicLoginRequired = () => MUSIC_LOGIN === "required";
+
+/** Owners may use the CMS at /admin. None configured means the admin is off. */
+export const cmsOwners = () => parseOwnerEmails(CMS_OWNER_EMAILS);
+
+/** Whether this user may use the CMS at /admin. */
+export const isOwner = (user: { email: string } | null | undefined) =>
+  !!user && isOwnerEmail(user.email, cmsOwners());

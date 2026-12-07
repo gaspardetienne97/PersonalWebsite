@@ -15,4 +15,7 @@ export const variables = defineEnvVars({
   DATABASE_URL: { schema: (input) => input },
   MUSIC_LOGIN: { schema: (input) => input },
   MUSIC_SCORES_DIR: { schema: (input) => input },
+  // The CMS at /admin (see handoff/homelab-cms.md). Without owners the admin is off.
+  CMS_OWNER_EMAILS: { schema: (input) => input },
+  CMS_GITHUB_TOKEN: { schema: (input) => input },
 });

@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vite-plus/test";
+import { adminAccess, adminHeaders, allowsTokenRequest, SVELTIA_SCRIPT_PATHS } from "./guard";
+import { ADMIN_SCRIPT_HASHES, AUTH_SCRIPT_HASH, SVELTIA_URL } from "./pages";
+
+describe("adminAccess", () => {
+  const owners = ["me@example.com"];
+
+  it("is off for everyone when there are no owners, signed in or not", () => {
+    expect(adminAccess([], null)).toBe("off");
+    expect(adminAccess([], { email: "me@example.com" })).toBe("off");
+  });
+
+  it("asks a signed-out visitor to sign in", () => {
+    expect(adminAccess(owners, null)).toBe("sign-in");
+    expect(adminAccess(owners, undefined)).toBe("sign-in");
+  });
+
+  it("denies anyone signed in who isn't an owner, or has no email", () => {
+    expect(adminAccess(owners, { email: "you@example.com" })).toBe("denied");
+    expect(adminAccess(owners, { email: "" })).toBe("denied");
+    expect(adminAccess(owners, { email: null })).toBe("denied");
+    expect(adminAccess(owners, {})).toBe("denied");
+  });
+
+  it("lets an owner in, whatever the case of their email", () => {
+    expect(adminAccess(owners, { email: "Me@Example.com" })).toBe("ok");
+  });
+});
+
+describe("allowsTokenRequest", () => {
+  const headers = (values: Record<string, string>) => new Headers(values);
+
+  it("allows a page load started by this site, as the editor's popup is", () => {
+    expect(
+      allowsTokenRequest(
+        headers({ "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": "document" }),
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses requests from elsewhere, typed in, or not made by a browser", () => {
+    for (const site of ["cross-site", "same-site", "none"])
+      expect(
+        allowsTokenRequest(headers({ "Sec-Fetch-Site": site, "Sec-Fetch-Dest": "document" })),
+      ).toBe(false);
+    expect(allowsTokenRequest(headers({}))).toBe(false);
+    expect(allowsTokenRequest(headers({ "Sec-Fetch-Dest": "document" }))).toBe(false);
+  });
+
+  it("refuses fetches and frames, even from this site", () => {
+    for (const dest of ["empty", "iframe", "frame", "script", "embed", "object"])
+      expect(
+        allowsTokenRequest(headers({ "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": dest })),
+      ).toBe(false);
+    expect(allowsTokenRequest(headers({ "Sec-Fetch-Site": "same-origin" }))).toBe(false);
+  });
+});
+
+describe("adminHeaders", () => {
+  /** A policy as a map of directive to its sources. */
+  const policy = (value: string | undefined) =>
+    new Map(
+      (value ?? "")
+        .split(";")
+        .map((part) => part.trim().split(/\s+/))
+        .filter(([name]) => name)
+        .map(([name, ...sources]) => [name, sources]),
+    );
+
+  it("keeps both pages out of caches, frames, search and other sites' reach", () => {
+    for (const kind of ["admin", "auth"] as const) {
+      const h = adminHeaders(kind);
+      expect(h["content-type"]).toBe("text/html; charset=utf-8");
+      expect(h["cache-control"]).toBe("no-store");
+      expect(h["x-frame-options"]).toBe("DENY");
+      expect(h["referrer-policy"]).toBe("no-referrer");
+      expect(h["x-content-type-options"]).toBe("nosniff");
+      expect(h["cross-origin-resource-policy"]).toBe("same-origin");
+      expect(h["x-robots-tag"]).toBe("noindex, nofollow");
+      expect(policy(h["content-security-policy"]).get("frame-ancestors")).toEqual(["'none'"]);
+      expect(policy(h["content-security-policy"]).get("base-uri")).toEqual(["'none'"]);
+      expect(policy(h["content-security-policy"]).get("form-action")).toEqual(["'none'"]);
+    }
+  });
+
+  it("gives both pages the same opener policy, or the popup loses its opener", () => {
+    expect(adminHeaders("admin")["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(adminHeaders("auth")["cross-origin-opener-policy"]).toBe(
+      adminHeaders("admin")["cross-origin-opener-policy"],
+    );
+  });
+
+  it("lets the popup run its one script and load nothing", () => {
+    const csp = policy(adminHeaders("auth")["content-security-policy"]);
+    expect(csp.get("default-src")).toEqual(["'none'"]);
+    expect(csp.get("script-src")).toEqual([AUTH_SCRIPT_HASH]);
+    expect(adminHeaders("auth")["content-security-policy-report-only"]).toBeUndefined();
+  });
+
+  it("lets the editor run its inline scripts by hash and Sveltia from unpkg, nothing inline else", () => {
+    const csp = policy(adminHeaders("admin")["content-security-policy"]);
+    const scripts = csp.get("script-src")!;
+    for (const hash of ADMIN_SCRIPT_HASHES) expect(scripts).toContain(hash);
+    expect(scripts).toContain("'wasm-unsafe-eval'");
+    expect(scripts).not.toContain("'unsafe-inline'");
+    expect(scripts).not.toContain("'unsafe-eval'");
+    expect(scripts).not.toContain("'strict-dynamic'");
+    expect(scripts.filter((source) => !source.startsWith("'"))).toEqual(["https://unpkg.com/"]);
+    expect(csp.get("worker-src")).toEqual(["'self'", "blob:"]);
+    expect(csp.get("object-src")).toEqual(["'none'"]);
+  });
+
+  it("reports scripts outside Sveltia's own paths, which include sveltia-cms.js", () => {
+    const report = policy(adminHeaders("admin")["content-security-policy-report-only"]);
+    const scripts = report.get("script-src")!;
+    expect(scripts.filter((source) => source.startsWith("https:"))).toEqual(SVELTIA_SCRIPT_PATHS);
+    expect(SVELTIA_SCRIPT_PATHS.some((path) => SVELTIA_URL.startsWith(path))).toBe(true);
+    expect(report.get("default-src")).toEqual(["'self'"]);
+    expect(report.get("connect-src")).toEqual([
+      "'self'",
+      "data:",
+      "https://api.github.com",
+      "https://unpkg.com",
+      "https://www.githubstatus.com",
+    ]);
+  });
+});
