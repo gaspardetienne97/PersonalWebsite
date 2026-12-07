@@ -7,6 +7,7 @@
 import { json } from "@sveltejs/kit";
 import { projects } from "#lib/content/projects.ts";
 import { STUDIO } from "#lib/content/studio.ts";
+import { getPosts } from "#lib/posts.ts";
 
 export const prerender = true;
 
@@ -14,5 +15,7 @@ export function GET() {
   return json({
     studio: Object.fromEntries(Object.entries(STUDIO).map(([kind, items]) => [kind, items.length])),
     projects: projects.length,
+    // English decides which posts exist, so reading them in English checks them all.
+    posts: getPosts("en").length,
   });
 }

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { m } from "@repo/i18n/messages.js";
-  import { getLocale } from "@repo/i18n/runtime.js";
   import { resolve } from "$app/paths";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
@@ -18,8 +17,8 @@
   let { data } = $props();
   const post = $derived(data.post);
   const Content = $derived(data.Content);
-  // Posts are written in English whatever language the site is shown in.
-  const translated = $derived(getLocale() !== "en");
+  // A post with no translation into the visitor's language is shown in English.
+  const translated = $derived(post.lang !== data.locale);
 
   // A category's name with a capital, as the list page's chips show it.
   const category = (id: string) => {
@@ -80,7 +79,7 @@
       {label}
       {#if side === "next"}<ArrowRight size={16} aria-hidden="true" />{/if}
     </p>
-    <h2 class="near-title" lang="en">
+    <h2 class="near-title" lang={other.lang}>
       <a href={resolve("/blog/[slug]", { slug: other.slug })} class="stretch-link">
         {other.title}
       </a>
@@ -98,10 +97,10 @@
   </div>
 
   <header class="head">
-    <h1 class="title gm-clear" lang="en">{post.title}</h1>
+    <h1 class="title gm-clear" lang={post.lang}>{post.title}</h1>
     <!-- The summary stands right under the title, a size above the text. Then the
          facts in one line: the categories are words, since they lead nowhere. -->
-    <p class="standfirst" lang="en">{post.description}</p>
+    <p class="standfirst" lang={post.lang}>{post.description}</p>
     <ul class="facts gm-clear" aria-label={m.post_about()}>
       <li>
         <CalendarDays size={16} aria-hidden="true" />
@@ -129,7 +128,7 @@
     <aside class="side">
       <nav class="toc gm-clear" aria-labelledby="toc-title">
         <h2 id="toc-title">{m.post_on_this_page()}</h2>
-        <ol lang="en">
+        <ol lang={post.lang}>
           {#each data.headings as heading (heading.id)}
             <li class:sub={heading.depth === 3}><a href="#{heading.id}">{heading.text}</a></li>
           {/each}
@@ -143,7 +142,7 @@
   {/if}
 
   {#key post.slug}
-    <div class="gm-prose body" lang="en" {@attach enhance}>
+    <div class="gm-prose body" lang={post.lang} {@attach enhance}>
       <Content />
     </div>
   {/key}

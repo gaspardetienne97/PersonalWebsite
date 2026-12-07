@@ -1,16 +1,22 @@
 import type { Post, PostHeading } from "#lib/types.ts";
+import { requireFields } from "#lib/content/localize.ts";
 import { m } from "@repo/i18n/messages.js";
+import { getLocale } from "@repo/i18n/runtime.js";
 
-type PostModule = { metadata?: Omit<Post, "slug" | "readingMinutes"> };
+/** A post's front matter, as mdsvex gives it. */
+type PostFields = Partial<Omit<Post, "slug" | "readingMinutes" | "lang">>;
+export type PostModule = { metadata?: PostFields };
 
-const modules = import.meta.glob<PostModule>("/src/lib/blog-posts/*.md", { eager: true });
-const sources = import.meta.glob<string>("/src/lib/blog-posts/*.md", {
+// One folder per language, as Sveltia's multiple_folders i18n layout writes them:
+// src/content/blog/<locale>/<slug>.md. English is the original.
+const modules = import.meta.glob<PostModule>("/src/content/blog/*/*.md", { eager: true });
+const sources = import.meta.glob<string>("/src/content/blog/*/*.md", {
   eager: true,
   query: "?raw",
   import: "default",
 });
 
-const slugOf = (path: string) => path.split("/").at(-1)?.replace(/\.md$/, "") ?? "";
+const ENGLISH = /^\/src\/content\/blog\/en\/(.+)\.md$/;
 
 /** Rough reading time at 230 words a minute, ignoring front matter and code fences. */
 export function readingMinutes(source: string): number {
@@ -70,25 +76,62 @@ export function headingsOf(source: string): PostHeading[] {
   });
 }
 
-/** The headings of one published post, in reading order. */
-export const postHeadings = (slug: string) =>
-  headingsOf(sources[`/src/lib/blog-posts/${slug}.md`] ?? "");
+/**
+ * The file to show for a post, from a table of post files keyed by path: its
+ * translation when there is one, else English.
+ */
+export function postFile(table: Record<string, unknown>, slug: string, locale: string): string {
+  const translated = `/src/content/blog/${locale}/${slug}.md`;
+  return locale !== "en" && table[translated] ? translated : `/src/content/blog/en/${slug}.md`;
+}
 
-/** Published posts, newest first. */
-export function getPosts(): Post[] {
+/**
+ * Published posts, newest first, from the tables Vite makes of the post files
+ * (`modules` for front matter, `sources` for the Markdown). English decides which
+ * posts exist, their date, categories, cover and whether they are published, and
+ * a published English post without a title or date throws (failing the build).
+ * A translation gives only its own title, description and body; a translation
+ * with no English original is ignored.
+ */
+export function collectPosts(
+  modules: Record<string, PostModule>,
+  sources: Record<string, string>,
+  locale: string,
+): Post[] {
   const posts: Post[] = [];
   for (const [path, file] of Object.entries(modules)) {
-    const slug = slugOf(path);
-    if (!slug || !file.metadata?.published) continue;
+    const slug = path.match(ENGLISH)?.[1];
+    const en = file.metadata;
+    if (!slug || !en?.published) continue;
+    requireFields(path, en, ["title", "date"]);
+    const shown = postFile(modules, slug, locale);
+    const translation = modules[shown]?.metadata;
     posts.push({
-      ...file.metadata,
-      categories: file.metadata.categories ?? [],
       slug,
-      readingMinutes: readingMinutes(sources[path] ?? ""),
+      title: translation?.title || en.title!,
+      description: translation?.description || en.description || "",
+      date: en.date!,
+      categories: en.categories ?? [],
+      published: true,
+      cover: en.cover,
+      readingMinutes: readingMinutes(sources[shown] ?? ""),
+      lang: shown === path ? "en" : locale,
     });
   }
   return posts.sort(comparePosts);
 }
+
+/** The file to show for a post in a language. */
+export const postPath = (slug: string, locale: string = getLocale()) =>
+  postFile(modules, slug, locale);
+
+/** The headings of one published post, in reading order. */
+export const postHeadings = (slug: string, locale: string = getLocale()) =>
+  headingsOf(sources[postPath(slug, locale)] ?? "");
+
+/** Published posts in a language, newest first. */
+export const getPosts = (locale: string = getLocale()): Post[] =>
+  collectPosts(modules, sources, locale);
 
 /**
  * A category is an id in a post's front matter. The ones listed here are shown

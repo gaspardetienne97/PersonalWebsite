@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
-import { comparePosts, hasLatest, headingsOf, sharedCategories } from "./posts.ts";
+import {
+  collectPosts,
+  comparePosts,
+  getPosts,
+  hasLatest,
+  headingsOf,
+  postFile,
+  sharedCategories,
+} from "./posts.ts";
 
 describe("hasLatest", () => {
   const dated = (...dates: string[]) => dates.map((date) => ({ date }));
@@ -93,5 +101,120 @@ describe("headingsOf", () => {
       "notes-2",
       "section",
     ]);
+  });
+});
+
+describe("collectPosts and postFile, over a table of post files", () => {
+  const en = (slug: string, fields: Record<string, unknown> = {}) => ({
+    [`/src/content/blog/en/${slug}.md`]: {
+      metadata: {
+        title: `English ${slug}`,
+        description: `About ${slug}.`,
+        date: "2024-9-16",
+        categories: ["blog"],
+        published: true,
+        ...fields,
+      },
+    },
+  });
+  const translated = (locale: string, slug: string, fields: Record<string, unknown>) => ({
+    [`/src/content/blog/${locale}/${slug}.md`]: { metadata: fields },
+  });
+  // Bodies long enough to tell their reading times apart: 230 words a minute.
+  const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
+
+  it("lists a post with no translation in every locale, in English", () => {
+    const modules = en("solo");
+    for (const locale of ["en", "es", "fr", "ht"])
+      expect(collectPosts(modules, {}, locale)).toMatchObject([
+        { slug: "solo", title: "English solo", description: "About solo.", lang: "en" },
+      ]);
+  });
+
+  it("takes title, description and reading time from a translation, the rest from English", () => {
+    const modules = {
+      ...en("hello", { date: "2025-1-2", categories: ["blog", "personal"], cover: "/c.webp" }),
+      ...translated("fr", "hello", {
+        title: "Bonjour",
+        description: "Un billet.",
+        date: "1999-1-1",
+        categories: ["autre"],
+        published: false,
+        cover: "/autre.webp",
+      }),
+    };
+    const sources = {
+      "/src/content/blog/en/hello.md": words(230),
+      "/src/content/blog/fr/hello.md": words(230 * 3),
+    };
+    expect(collectPosts(modules, sources, "fr")).toEqual([
+      {
+        slug: "hello",
+        title: "Bonjour",
+        description: "Un billet.",
+        date: "2025-1-2",
+        categories: ["blog", "personal"],
+        published: true,
+        cover: "/c.webp",
+        readingMinutes: 3,
+        lang: "fr",
+      },
+    ]);
+    expect(collectPosts(modules, sources, "en")).toMatchObject([
+      { title: "English hello", description: "About hello.", readingMinutes: 1, lang: "en" },
+    ]);
+  });
+
+  it("hides an unpublished English post, even when it has a translation", () => {
+    const modules = {
+      ...en("draft", { published: false }),
+      ...translated("fr", "draft", { title: "Brouillon", published: true }),
+    };
+    expect(collectPosts(modules, {}, "fr")).toEqual([]);
+    expect(collectPosts(modules, {}, "en")).toEqual([]);
+  });
+
+  it("ignores a translation with no English original", () => {
+    const modules = { ...en("kept"), ...translated("fr", "orphan", { title: "Orphelin" }) };
+    expect(collectPosts(modules, {}, "fr").map((post) => post.slug)).toEqual(["kept"]);
+  });
+
+  it("falls back to English for a translation's empty title or description", () => {
+    const modules = {
+      ...en("half"),
+      ...translated("es", "half", { title: "", description: "Sobre esto." }),
+    };
+    expect(collectPosts(modules, {}, "es")).toMatchObject([
+      { title: "English half", description: "Sobre esto." },
+    ]);
+  });
+
+  it("fails with the file when an English post has no title or date", () => {
+    expect(() => collectPosts(en("untitled", { title: "" }), {}, "en")).toThrow(
+      "/src/content/blog/en/untitled.md: en.title is required",
+    );
+    expect(() => collectPosts(en("undated", { date: undefined }), {}, "fr")).toThrow(
+      "/src/content/blog/en/undated.md: en.date is required",
+    );
+  });
+
+  it("orders the posts newest first", () => {
+    const modules = { ...en("old", { date: "2020-1-1" }), ...en("new", { date: "2025-1-1" }) };
+    expect(collectPosts(modules, {}, "en").map((post) => post.slug)).toEqual(["new", "old"]);
+  });
+
+  it("finds a post's file: the translation when there is one, English otherwise", () => {
+    const modules = { ...en("hello"), ...translated("fr", "hello", { title: "Bonjour" }) };
+    expect(postFile(modules, "hello", "fr")).toBe("/src/content/blog/fr/hello.md");
+    expect(postFile(modules, "hello", "es")).toBe("/src/content/blog/en/hello.md");
+    expect(postFile(modules, "hello", "en")).toBe("/src/content/blog/en/hello.md");
+  });
+});
+
+describe("the posts, read from src/content/blog", () => {
+  it("has posts, and lists the same ones in every language", () => {
+    const slugs = (locale: string) => getPosts(locale).map((post) => post.slug);
+    expect(slugs("en").length).toBeGreaterThan(0);
+    for (const locale of ["es", "fr", "ht"]) expect(slugs(locale)).toEqual(slugs("en"));
   });
 });

@@ -9,6 +9,8 @@ export type Post = {
   /** Optional cover image URL; posts without one get generated circuit art. */
   cover?: string;
   readingMinutes: number;
+  /** The language the post is shown in: the visitor's when it is translated, else "en". */
+  lang: string;
 };
 
 /** A section heading inside a post, for the "On this page" list. */

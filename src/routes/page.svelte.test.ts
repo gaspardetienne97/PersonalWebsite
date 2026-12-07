@@ -16,6 +16,7 @@ describe("/+page.svelte", () => {
             categories: ["personal"],
             published: true,
             readingMinutes: 2,
+            lang: "en",
           },
         ],
         postCount: 1,
