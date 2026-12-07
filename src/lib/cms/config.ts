@@ -14,6 +14,7 @@ import { PROJECT_ICONS } from "#lib/content/icons.ts";
 import type { StudioKind } from "#lib/content/studio.ts";
 
 const REPO = "gaspardetienne97/PersonalWebsite";
+const DEFAULT_LOCALE = "en";
 const BRANCH = "main";
 
 type Widget =
@@ -38,8 +39,11 @@ export type CmsField = {
   widget: Widget;
   /** true: written per language. "duplicate": English's value copied to every language. Absent: English only. */
   i18n?: true | "duplicate";
-  /** Sveltia treats a field as required unless this is false. */
-  required?: false;
+  /**
+   * Sveltia treats a field as required unless this is false, and a translatable
+   * one as required in every language: a list of locales narrows that.
+   */
+  required?: false | string[];
   hint?: string;
   default?: string | boolean;
   value_type?: "int";
@@ -55,12 +59,13 @@ export type CmsField = {
   format?: string;
   /** image/file: allowed MIME types or extensions. */
   accept?: string;
+  /** image/file: whether a URL can be given instead of a file. Default true. */
   choose_url?: boolean;
   /** color: let the hex value be typed as well as picked. */
   allowInput?: boolean;
 };
 
-type Translation = true | { structure: "multiple_folders" };
+type Translation = true | { structure: "multiple_folders"; initial_locales: "default" };
 
 export type CmsEntryCollection = {
   name: string;
@@ -105,13 +110,17 @@ export type CmsCollection = (CmsEntryCollection | CmsFileCollection) & {
 export type CmsConfig = ReturnType<typeof cmsConfig>;
 
 const optional = { required: false } as const;
-/** A field written in every language. */
+/**
+ * A field written in every language. Required in English only (unless made
+ * optional): the loaders fall back to English, and Sveltia would otherwise hold
+ * up every save until each language is filled in.
+ */
 const text = (
   name: string,
   label: string,
   widget: Widget = "string",
   extra: Partial<CmsField> = {},
-) => ({ name, label, widget, i18n: true, ...extra }) satisfies CmsField;
+) => ({ name, label, widget, i18n: true, required: [DEFAULT_LOCALE], ...extra }) satisfies CmsField;
 /** A field written once, under English. */
 const fixed = (name: string, label: string, widget: Widget, extra: Partial<CmsField> = {}) =>
   ({ name, label, widget, ...extra }) satisfies CmsField;
@@ -148,7 +157,8 @@ const piece = (own: CmsField[]): CmsField[] => [
 ];
 
 const picture: CmsField[] = [
-  fixed("image", "Picture", "image", { accept: IMAGE_TYPES }),
+  // The build resizes it, so it has to be a file here, not a URL.
+  fixed("image", "Picture", "image", { accept: IMAGE_TYPES, choose_url: false }),
   text("alt", "Description for screen readers"),
 ];
 
@@ -250,7 +260,9 @@ const blog: CmsEntryCollection = {
   media_folder: "/static/uploads/blog",
   public_folder: "/uploads/blog",
   // src/content/blog/<locale>/<slug>.md, as src/lib/posts.ts reads them.
-  i18n: { structure: "multiple_folders" },
+  // Only English is on for a new post; a translation's file is written only once
+  // it's turned on in the editor's menu, so the site never finds an empty one.
+  i18n: { structure: "multiple_folders", initial_locales: "default" },
   fields: [
     text("title", "Title"),
     text("description", "Description", "text"),
@@ -340,6 +352,8 @@ export function cmsConfig(origin: string) {
       branch: BRANCH,
       base_url: origin,
       auth_endpoint: "admin/auth",
+      // Sign in through the popup only; no "Sign In Using Access Token".
+      auth_methods: ["oauth" as const],
     },
     site_url: origin,
     // Uploads outside a collection's own folder (none today).
@@ -358,10 +372,13 @@ export function cmsConfig(origin: string) {
       },
     },
     slug: { encoding: "ascii" as const, clean_accents: true },
+    // An empty optional field is left out rather than written as "", which the
+    // loaders would read as a value (an order of "" sorts first).
+    output: { omit_empty_optional_fields: true },
     i18n: {
       structure: "single_file" as const,
       locales: [...locales],
-      default_locale: "en",
+      default_locale: DEFAULT_LOCALE,
     },
     collections,
   };

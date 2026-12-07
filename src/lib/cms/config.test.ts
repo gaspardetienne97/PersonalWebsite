@@ -23,8 +23,16 @@ const field = (fields: CmsField[], name: string): CmsField => {
 };
 const optionValues = (f: CmsField) =>
   (f.options ?? []).map((option) => (typeof option === "string" ? option : option.value));
-/** Required unless it says otherwise, as in Sveltia. */
-const isRequired = (f: CmsField) => f.required !== false;
+/** Required in English: Sveltia's default (absent), or a list of locales that includes it. */
+const isRequired = (f: CmsField) =>
+  f.required === undefined || (Array.isArray(f.required) && f.required.includes("en"));
+/** Every field, list subfields included. */
+const allFields = (fields: CmsField[]): CmsField[] =>
+  fields.flatMap((f) => [
+    f,
+    ...allFields(f.fields ?? []),
+    ...(f.field ? allFields([f.field]) : []),
+  ]);
 
 // Every key the loaders read, written out so a field the CMS saves under a name
 // no loader knows fails here. `satisfies` keeps each list honest to its type.
@@ -97,6 +105,21 @@ describe("cmsConfig", () => {
       base_url: "https://example.com",
       auth_endpoint: "admin/auth",
     });
+  });
+
+  it("signs in only through GitHub, not with a pasted token", () => {
+    expect(config.backend.auth_methods).toEqual(["oauth"]);
+  });
+
+  it("leaves empty optional fields out of the files, so an empty order can't sort first", () => {
+    expect(config.output).toEqual({ omit_empty_optional_fields: true });
+  });
+
+  it("requires translatable fields in English only, so a save needn't wait for translations", () => {
+    for (const c of config.collections)
+      for (const f of allFields(fieldsOf(c)))
+        if (f.i18n === true)
+          expect([false, ["en"]], `${c.name}.${f.name}`).toContainEqual(f.required);
   });
 
   it("is the whole configuration, so no config.yml is fetched", () => {
@@ -206,7 +229,9 @@ describe("blog collection", () => {
 
   it("keeps each language's post in its own folder as Markdown with front matter", () => {
     expect("folder" in c && c.folder).toBe("src/content/blog");
-    expect(c.i18n).toEqual({ structure: "multiple_folders" });
+    // Only English is on for a new post: a translation file is written only when
+    // one is turned on, so postFile() never finds an empty one.
+    expect(c.i18n).toEqual({ structure: "multiple_folders", initial_locales: "default" });
     expect(c.extension).toBe("md");
     expect(c.format).toBe("frontmatter");
   });
@@ -274,6 +299,32 @@ describe("about page", () => {
     expect(field(fields, "outside_music").hint).toContain("{woodshed}");
     expect(field(fields, "outside_creative").hint).toContain("{studio}");
     expect(field(fields, "hello_body_social").hint).toContain("{places}");
+  });
+});
+
+describe("media fields", () => {
+  // Where the loader reads only a file next to the entry, a URL can't be offered;
+  // mediaUrl() lets src, cover and poster be full URLs, and blog covers are used as given.
+  const URL_OK: Record<string, boolean> = {
+    "doodles.image": false,
+    "drawings.image": false,
+    "paintings.image": false,
+    "photos.image": false,
+    "music.src": true,
+    "music.cover": true,
+    "videos.src": true,
+    "videos.poster": true,
+    "projects.cover": true,
+    "blog.cover": true,
+  };
+
+  it("offers a URL only where the loader can read one", () => {
+    const seen: Record<string, boolean> = {};
+    for (const c of config.collections)
+      for (const f of allFields(fieldsOf(c)))
+        if (f.widget === "image" || f.widget === "file")
+          seen[`${c.name}.${f.name}`] = f.choose_url ?? true;
+    expect(seen).toEqual(URL_OK);
   });
 });
 
