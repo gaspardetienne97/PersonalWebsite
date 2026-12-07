@@ -76,13 +76,31 @@ export function headingsOf(source: string): PostHeading[] {
   });
 }
 
+/** Whether a post file has any text after its front matter. */
+const hasBody = (source: string | undefined) =>
+  !!source && source.replace(/^---\r?\n[\s\S]*?\r?\n---[^\n]*(\r?\n|$)/, "").trim() !== "";
+
 /**
- * The file to show for a post, from a table of post files keyed by path: its
- * translation when there is one, else English.
+ * The file to show for a post, from the tables of post files keyed by path
+ * (`modules` for front matter, `sources` for the Markdown): its translation when
+ * there is one, else English. Sveltia writes a translation's file as soon as its
+ * language is turned on, so a translation with no title or no body counts as
+ * none, and English shows.
  */
-export function postFile(table: Record<string, unknown>, slug: string, locale: string): string {
+export function postFile(
+  modules: Record<string, PostModule>,
+  sources: Record<string, string>,
+  slug: string,
+  locale: string,
+): string {
   const translated = `/src/content/blog/${locale}/${slug}.md`;
-  return locale !== "en" && table[translated] ? translated : `/src/content/blog/en/${slug}.md`;
+  const title = modules[translated]?.metadata?.title;
+  const usable =
+    locale !== "en" &&
+    typeof title === "string" &&
+    title.trim() !== "" &&
+    hasBody(sources[translated]);
+  return usable ? translated : `/src/content/blog/en/${slug}.md`;
 }
 
 /**
@@ -91,7 +109,7 @@ export function postFile(table: Record<string, unknown>, slug: string, locale: s
  * posts exist, their date, categories, cover and whether they are published, and
  * a published English post without a title or date throws (failing the build).
  * A translation gives only its own title, description and body; a translation
- * with no English original is ignored.
+ * with no English original, or with no title or body (see postFile), is ignored.
  */
 export function collectPosts(
   modules: Record<string, PostModule>,
@@ -109,7 +127,7 @@ export function collectPosts(
       throw new Error(
         `${path}: en.date must be a date like 2024-9-16, got ${JSON.stringify(en.date)}`,
       );
-    const shown = postFile(modules, slug, locale);
+    const shown = postFile(modules, sources, slug, locale);
     const translation = modules[shown]?.metadata;
     posts.push({
       slug,
@@ -128,7 +146,7 @@ export function collectPosts(
 
 /** The file to show for a post in a language. */
 export const postPath = (slug: string, locale: string = getLocale()) =>
-  postFile(modules, slug, locale);
+  postFile(modules, sources, slug, locale);
 
 /** The headings of one published post, in reading order. */
 export const postHeadings = (slug: string, locale: string = getLocale()) =>

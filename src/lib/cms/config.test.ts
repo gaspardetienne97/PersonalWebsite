@@ -230,7 +230,7 @@ describe("blog collection", () => {
   it("keeps each language's post in its own folder as Markdown with front matter", () => {
     expect("folder" in c && c.folder).toBe("src/content/blog");
     // Only English is on for a new post: a translation file is written only when
-    // one is turned on, so postFile() never finds an empty one.
+    // one is turned on, and postFile() shows English for one left empty.
     expect(c.i18n).toEqual({ structure: "multiple_folders", initial_locales: "default" });
     expect(c.extension).toBe("md");
     expect(c.format).toBe("frontmatter");

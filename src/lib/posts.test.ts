@@ -180,14 +180,44 @@ describe("collectPosts and postFile, over a table of post files", () => {
     expect(collectPosts(modules, {}, "fr").map((post) => post.slug)).toEqual(["kept"]);
   });
 
-  it("falls back to English for a translation's empty title or description", () => {
+  it("falls back to English for a translation's empty description", () => {
     const modules = {
       ...en("half"),
-      ...translated("es", "half", { title: "", description: "Sobre esto." }),
+      ...translated("es", "half", { title: "Mitad", description: "" }),
     };
-    expect(collectPosts(modules, {}, "es")).toMatchObject([
-      { title: "English half", description: "Sobre esto." },
+    const sources = { "/src/content/blog/es/half.md": "---\ntitle: Mitad\n---\nHola." };
+    expect(collectPosts(modules, sources, "es")).toMatchObject([
+      { title: "Mitad", description: "About half.", lang: "es" },
     ]);
+  });
+
+  // Sveltia writes a translation's file when its language is turned on, even if
+  // nothing is filled in: such a file is no translation, and English shows.
+  it("shows English for a translation with an empty title or an empty body", () => {
+    const modules = {
+      ...en("untitled"),
+      ...translated("fr", "untitled", { title: "", description: "Pas de titre." }),
+      ...en("empty", { date: "2024-9-15" }),
+      ...translated("fr", "empty", { title: "Vide", description: "Pas de texte." }),
+    };
+    const sources = {
+      "/src/content/blog/en/untitled.md": words(230),
+      "/src/content/blog/fr/untitled.md": `---\ntitle: ""\n---\n${words(230 * 3)}`,
+      "/src/content/blog/en/empty.md": words(230),
+      "/src/content/blog/fr/empty.md": "---\ntitle: Vide\ndescription: Pas de texte.\n---\n \n\t\n",
+    };
+    expect(collectPosts(modules, sources, "fr")).toMatchObject([
+      { slug: "untitled", title: "English untitled", description: "About untitled.", lang: "en" },
+      { slug: "empty", title: "English empty", description: "About empty.", lang: "en" },
+    ]);
+    expect(collectPosts(modules, sources, "fr")[0].readingMinutes).toBe(1);
+    for (const slug of ["untitled", "empty"])
+      expect(postFile(modules, sources, slug, "fr")).toBe(`/src/content/blog/en/${slug}.md`);
+  });
+
+  it("shows English for a translation whose source can't be found", () => {
+    const modules = { ...en("hello"), ...translated("fr", "hello", { title: "Bonjour" }) };
+    expect(postFile(modules, {}, "hello", "fr")).toBe("/src/content/blog/en/hello.md");
   });
 
   it("fails with the file when an English post has no title or date", () => {
@@ -228,9 +258,13 @@ describe("collectPosts and postFile, over a table of post files", () => {
 
   it("finds a post's file: the translation when there is one, English otherwise", () => {
     const modules = { ...en("hello"), ...translated("fr", "hello", { title: "Bonjour" }) };
-    expect(postFile(modules, "hello", "fr")).toBe("/src/content/blog/fr/hello.md");
-    expect(postFile(modules, "hello", "es")).toBe("/src/content/blog/en/hello.md");
-    expect(postFile(modules, "hello", "en")).toBe("/src/content/blog/en/hello.md");
+    const sources = {
+      "/src/content/blog/en/hello.md": "---\ntitle: Hello\n---\nHi.",
+      "/src/content/blog/fr/hello.md": "---\ntitle: Bonjour\n---\nSalut.",
+    };
+    expect(postFile(modules, sources, "hello", "fr")).toBe("/src/content/blog/fr/hello.md");
+    expect(postFile(modules, sources, "hello", "es")).toBe("/src/content/blog/en/hello.md");
+    expect(postFile(modules, sources, "hello", "en")).toBe("/src/content/blog/en/hello.md");
   });
 });
 
