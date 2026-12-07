@@ -115,7 +115,12 @@ export default defineConfig(({ command, isSsrBuild }): UserConfig => ({
   ssr: {
     // svelte-sonner ships raw .svelte files; Vite must compile them for SSR
     // instead of letting Node import the .svelte extension directly.
-    noExternal: ["svelte-sonner"],
+    // In dev, @repo/i18n too: otherwise Node loads its messages and server
+    // middleware natively while getLocale() imported from src (or through
+    // @repo/i18n/format) runs in a second, Vite-loaded copy of the runtime that
+    // never sees the request, so it answers English whatever the cookie. The
+    // production build imports messages, runtime and server natively, one copy.
+    noExternal: command === "serve" ? ["svelte-sonner", "@repo/i18n"] : ["svelte-sonner"],
   },
   optimizeDeps: {
     include: [
