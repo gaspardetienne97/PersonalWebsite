@@ -1,19 +1,57 @@
 import { describe, expect, it } from "vite-plus/test";
-import { SVELTIA_INTEGRITY, SVELTIA_VERSION, adminPage, authPage } from "./pages";
+import {
+  ADMIN_SCRIPT_HASHES,
+  AUTH_SCRIPT_HASH,
+  SVELTIA_INTEGRITY,
+  SVELTIA_URL,
+  SVELTIA_VERSION,
+  adminPage,
+  authPage,
+} from "./pages";
 
-/** The script's string literal after `const name =`, as the browser would read it. */
-const literal = (html: string, name: string): unknown => {
-  const match = html.match(new RegExp(`const ${name} = (.*);\\n`));
-  if (!match) throw new Error(`no const ${name}`);
+// Line and paragraph separators, built here so no tool turns an escape into the character.
+const LS = String.fromCharCode(0x2028);
+const PS = String.fromCharCode(0x2029);
+
+/** The parsed contents of the page's JSON block with this id. */
+const data = (html: string, id: string): unknown => {
+  const match = html.match(new RegExp(`<script type="application/json" id="${id}">(.*?)</script>`));
+  if (!match) throw new Error(`no JSON block #${id}`);
   return JSON.parse(match[1]);
 };
+
+/** The text of every inline script the browser runs (not JSON blocks, not src=). */
+const inlineScripts = (html: string): string[] =>
+  [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+
+/** A script's CSP source, as the browser hashes it. */
+async function cspHash(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return `'sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}'`;
+}
+
+/** Loads the HTML in an iframe and returns its body text once its scripts have run. */
+async function render(html: string): Promise<string> {
+  const frame = document.createElement("iframe");
+  const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await loaded;
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const text = frame.contentDocument?.body.textContent ?? "";
+  frame.remove();
+  return text.trim();
+}
 
 describe("adminPage", () => {
   const html = adminPage({ backend: { name: "github" }, note: "</script><script>alert(1)" });
 
   it("loads a pinned Sveltia and starts it by hand with the config", () => {
     expect(SVELTIA_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(html).toContain(`https://unpkg.com/@sveltia/cms@${SVELTIA_VERSION}/dist/sveltia-cms.js`);
+    expect(SVELTIA_URL).toBe(
+      `https://unpkg.com/@sveltia/cms@${SVELTIA_VERSION}/dist/sveltia-cms.js`,
+    );
+    expect(html).toContain(`<script src="${SVELTIA_URL}"`);
     expect(html).toContain("window.CMS_MANUAL_INIT = true");
     expect(html).toContain("CMS.init({ config:");
     // The flag has to be set before Sveltia's script runs.
@@ -22,24 +60,28 @@ describe("adminPage", () => {
 
   it("checks the script it loads against a pinned hash", () => {
     expect(SVELTIA_INTEGRITY).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
-    expect(html).toMatch(
-      new RegExp(
-        `<script src="[^"]+sveltia-cms\\.js" integrity="${SVELTIA_INTEGRITY.replace(/[+/]/g, "\\$&")}" crossorigin="anonymous"></script>`,
-      ),
+    expect(html).toContain(
+      `<script src="${SVELTIA_URL}" integrity="${SVELTIA_INTEGRITY}" crossorigin="anonymous"></script>`,
     );
   });
 
   it("cannot be broken out of by text in the config", () => {
     expect(html).not.toContain("</script><script>alert(1)");
-    expect(html.match(/<\/script>/g)).toHaveLength(3);
+    // The JSON block, the flag, Sveltia and the start.
+    expect(html.match(/<\/script>/g)).toHaveLength(4);
   });
 
   it("hands Sveltia the config unchanged", () => {
-    const config = { a: "</script>", b: "line\u2028sep\u2029", c: [1, true, null] };
+    const config = { a: "</script>", b: `line${LS}sep${PS}`, c: [1, true, null] };
     const html = adminPage(config);
-    expect(html).not.toMatch(/[\u2028\u2029]/);
-    const json = html.match(/CMS\.init\(\{ config: (.*) \}\);/)?.[1] ?? "";
-    expect(JSON.parse(json)).toEqual(config);
+    expect(html).not.toMatch(new RegExp(`[${LS}${PS}]`));
+    expect(data(html, "cms-config")).toEqual(config);
+  });
+
+  it("says so when Sveltia didn't load, rather than showing a blank page", async () => {
+    // A file that doesn't match the integrity hash is blocked, as a tampered one would be.
+    const blocked = adminPage({}).replace(SVELTIA_URL, "data:text/javascript,");
+    expect(await render(blocked)).toMatch(/editor didn.t load/i);
   });
 
   it("asks not to be indexed", () => {
@@ -48,36 +90,64 @@ describe("adminPage", () => {
 });
 
 describe("authPage", () => {
-  it("sends the token only to this site's origin", () => {
-    const html = authPage("https://example.com", "ghp_abc");
-    expect(literal(html, "origin")).toBe("https://example.com");
-    expect(html).toContain("authorization:github:success:");
-    expect(html).not.toMatch(/postMessage\([^)]*["']\*["']/);
-  });
-
   it("answers in the message Sveltia reads", () => {
-    const message = literal(authPage("https://example.com", "ghp_abc"), "message") as string;
+    const message = data(authPage("ghp_abc"), "cms-auth") as string;
     const [, json] = message.match(/^authorization:github:success:(.+)$/) ?? [];
     expect(JSON.parse(json)).toEqual({ token: "ghp_abc", provider: "github" });
   });
 
+  it("sends the token only to the page's own origin", () => {
+    const html = authPage("ghp_abc");
+    expect(html).toContain("const origin = window.location.origin;");
+    const calls = [...html.matchAll(/postMessage\(([^)]*)\)/g)].map((match) => match[1]);
+    expect(calls.length).toBeGreaterThan(0);
+    for (const args of calls) expect(args).toMatch(/, origin$/);
+    expect(html).not.toMatch(/postMessage\([^)]*["']\*["']/);
+  });
+
   it("replies only to the editor that opened it", () => {
-    const html = authPage("https://example.com", "ghp_abc");
+    const html = authPage("ghp_abc");
     expect(html).toContain("event.origin !== origin");
     expect(html).toContain("event.source !== window.opener");
     expect(html).toContain('event.data !== "authorizing:github"');
   });
 
   it("reports an error to the CMS when the server has no token", () => {
-    const message = literal(authPage("https://example.com", null), "message") as string;
+    const message = data(authPage(null), "cms-auth") as string;
     const [, json] = message.match(/^authorization:github:error:(.+)$/) ?? [];
     // Sveltia shows `error`; it ignores other keys.
     expect(JSON.parse(json)).toMatchObject({ provider: "github", error: expect.any(String) });
   });
 
-  it("cannot be broken out of by a token or origin", () => {
-    const html = authPage("https://example.com</script>", "</script><script>alert(1)");
+  it("cannot be broken out of by a token", () => {
+    const html = authPage("</script><script>alert(1)");
     expect(html).not.toContain("</script><script>");
-    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    // The JSON block and the script.
+    expect(html.match(/<\/script>/g)).toHaveLength(2);
+  });
+
+  it("says what it is when opened on its own", async () => {
+    expect(await render(authPage("ghp_abc"))).toBe("Open this from the editor.");
+  });
+});
+
+describe("inline scripts", () => {
+  const pages = [
+    adminPage({ a: 1 }),
+    adminPage({ b: "</script>", backend: { base_url: "https://elsewhere.example" } }),
+  ];
+  const auths = [authPage("ghp_one"), authPage("ghp_two"), authPage(null)];
+
+  it("carry no request data, so their hashes never change", () => {
+    expect(inlineScripts(pages[1])).toEqual(inlineScripts(pages[0]));
+    for (const html of auths) expect(inlineScripts(html)).toEqual(inlineScripts(auths[0]));
+    for (const script of [...pages, ...auths].flatMap(inlineScripts)) {
+      expect(script).not.toMatch(/ghp_|elsewhere|"a":|"b":/);
+    }
+  });
+
+  it("match the exported CSP hashes", async () => {
+    expect(await Promise.all(inlineScripts(pages[0]).map(cspHash))).toEqual(ADMIN_SCRIPT_HASHES);
+    expect(await Promise.all(inlineScripts(auths[0]).map(cspHash))).toEqual([AUTH_SCRIPT_HASH]);
   });
 });
