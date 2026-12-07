@@ -5,6 +5,7 @@
 // evaluate them and fail instead, leaving the running site as it was.
 // It answers with counts only.
 import { json } from "@sveltejs/kit";
+import { about } from "#lib/content/about.ts";
 import { projects } from "#lib/content/projects.ts";
 import { STUDIO } from "#lib/content/studio.ts";
 import { getPosts } from "#lib/posts.ts";
@@ -17,5 +18,6 @@ export function GET() {
     projects: projects.length,
     // English decides which posts exist, so reading them in English checks them all.
     posts: getPosts("en").length,
+    aboutWork: about("en").work.length,
   });
 }

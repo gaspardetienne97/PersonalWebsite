@@ -11,6 +11,7 @@
   import StudioCover from "#lib/components/site/StudioCover.svelte";
   import { name, socials } from "#lib/config.ts";
   import { STUDIO } from "#lib/content/studio.ts";
+  import { about, fill } from "#lib/content/about.ts";
   import { MARKERS } from "#lib/circuit/router.ts";
   import { m } from "@repo/i18n/messages.js";
   import { formatList } from "#lib/utils.ts";
@@ -26,21 +27,22 @@
   )[0];
   const brand = ["#2bc4ff", "#c531f2", "#ff1f2a", MARKERS.yellow, MARKERS.green];
 
+  // The page's prose, from src/content/pages/about.json in the visitor's language.
+  const a = $derived(about());
+  // Where a work item can lead: the kind of work the site shows, or this page's
+  // section about the site.
+  const WORK_LINKS = {
+    projects: { href: `${resolve("/studio")}?type=projects`, label: m.kind_projects },
+    "this-website": { href: "#this-website", label: m.about_site_heading },
+  };
   // Each is a heading, its text and, where the site shows that kind of work, a way to it.
-  const work = [
-    {
-      title: m.about_work_interfaces,
-      body: m.about_work_interfaces_body,
-      link: { href: `${resolve("/studio")}?type=projects`, label: m.kind_projects },
-    },
-    { title: m.about_work_data, body: m.about_work_data_body },
-    {
-      title: m.about_work_infra,
-      body: m.about_work_infra_body,
-      link: { href: "#this-website", label: m.about_site_heading },
-    },
-    { title: m.about_work_tools, body: m.about_work_tools_body },
-  ];
+  const work = $derived(
+    a.work.map(({ title, body, link }) => ({
+      title,
+      body,
+      link: link ? WORK_LINKS[link] : undefined,
+    })),
+  );
   // The projects, with their pictures: two to a row.
   const tools = STUDIO.projects;
   const drawings = STUDIO.drawings.slice(0, 4);
@@ -128,7 +130,7 @@
   <header class="intro">
     <div class="hello">
       <h1 class="gm-title gm-clear">{m.about_title()}</h1>
-      <p class="gm-lede">{m.about_lede()}</p>
+      <p class="gm-lede">{a.lede}</p>
     </div>
     <!-- The picture: a portrait once there is one, until then the mark on the main
          chip of a board routed for this page. Three real pieces lean on its edge. -->
@@ -172,7 +174,7 @@
     <div class="sections">
       <section id="work" aria-labelledby="work-title">
         <h2 id="work-title" class="gm-h2 gm-clear">{m.about_work_heading()}</h2>
-        <p class="gm-text">{m.about_work_intro()}</p>
+        <p class="gm-text">{a.work_intro}</p>
         <ul class="tools" aria-label={m.kind_projects()}>
           {#each tools as item (item.media.id)}
             {#if item.media.type === "project"}
@@ -200,9 +202,9 @@
         <dl class="work gm-clear">
           {#each work as { title, body, link }, i (i)}
             <div>
-              <dt>{title()}</dt>
+              <dt>{title}</dt>
               <dd>
-                {body()}
+                {body}
                 {#if link}
                   <a class="gm-link" href={link.href}>{link.label()}<ArrowRight /></a>
                 {/if}
@@ -213,9 +215,9 @@
       </section>
 
       <section id="outside" aria-labelledby="outside-title">
-        <h2 id="outside-title" class="gm-h2 gm-clear">{m.about_outside_heading()}</h2>
-        <p class="gm-text">{@html m.about_outside_music({ woodshed })}</p>
-        <p class="gm-text">{@html m.about_outside_creative({ studio })}</p>
+        <h2 id="outside-title" class="gm-h2 gm-clear">{a.outside_heading}</h2>
+        <p class="gm-text">{@html fill(a.outside_music, { woodshed })}</p>
+        <p class="gm-text">{@html fill(a.outside_creative, { studio })}</p>
         <ul class="drawings">
           {#each drawings as item (item.media.id)}
             <li class="stretch">
@@ -233,7 +235,7 @@
 
       <section id="this-website" aria-labelledby="site-title">
         <h2 id="site-title" class="gm-h2 gm-clear">{m.about_site_heading()}</h2>
-        <p class="gm-text">{m.about_site_intro()}</p>
+        <p class="gm-text">{a.site_intro}</p>
 
         <h3>{m.about_whats_here()}</h3>
         <ul class="map">
@@ -257,9 +259,9 @@
           </li>
         </ul>
 
-        <h3>{m.about_intro_heading()}</h3>
+        <h3>{a.intro_heading}</h3>
         <div class="router">
-          <p class="gm-text">{m.about_intro_body()}</p>
+          <p class="gm-text">{a.intro_body}</p>
           <figure class="board">
             <CircuitArt seed="about-{boardSeed}" colors={brand} width={480} height={320} />
             <figcaption>
@@ -305,13 +307,13 @@
           <!-- "Write to me" only once there is an address to write to. -->
           <p class="gm-text">
             {hasEmail
-              ? m.about_hello_body()
-              : m.about_hello_body_social({
-                  places: formatList(
+              ? a.hello_body
+              : a.hello_body_social.replaceAll("{places}", () =>
+                  formatList(
                     contacts.map((contact) => contact.label),
                     "disjunction",
                   ),
-                })}
+                )}
           </p>
           <ul class="socials">
             {#each contacts as social (social.href)}
