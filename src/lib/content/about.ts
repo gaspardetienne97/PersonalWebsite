@@ -7,8 +7,12 @@ import { getLocale } from "@repo/i18n/runtime.js";
 import file from "../../content/pages/about.json";
 import { pick, requireFields, type Localized } from "./localize";
 
-/** Where a work item leads on the site: the projects, or this page's "About this website". */
-export type AboutLink = "" | "projects" | "this-website";
+/**
+ * Where a work item can lead on the site: nowhere, the projects, or this page's
+ * "About this website". The page and the CMS's choices are built from this list.
+ */
+export const ABOUT_LINKS = ["", "projects", "this-website"] as const;
+export type AboutLink = (typeof ABOUT_LINKS)[number];
 export type AboutWork = { title: string; body: string; link?: AboutLink };
 export type About = {
   lede: string;
@@ -28,6 +32,15 @@ export type About = {
 };
 
 const PATH = "src/content/pages/about.json";
+/** The fields the page fills with HTML or a list, and the placeholder each must keep. */
+const PLACEHOLDERS = {
+  outside_music: "woodshed",
+  outside_creative: "studio",
+  hello_body_social: "places",
+} as const;
+const placeholderFields = Object.keys(PLACEHOLDERS) as (keyof typeof PLACEHOLDERS)[];
+const hasPlaceholder = (text: string, field: keyof typeof PLACEHOLDERS) =>
+  text.includes(`{${PLACEHOLDERS[field]}}`);
 const REQUIRED: (keyof About)[] = [
   "lede",
   "work_intro",
@@ -45,9 +58,16 @@ const REQUIRED: (keyof About)[] = [
 /** Fail with the file and field when the English is missing something the page shows. */
 function validate(en: About): void {
   requireFields(PATH, en, REQUIRED);
+  for (const field of placeholderFields)
+    if (!hasPlaceholder(en[field], field))
+      throw new Error(`${PATH}: en.${field} must contain {${PLACEHOLDERS[field]}}`);
   en.work.forEach((item, i) => {
     for (const field of ["title", "body"] as const)
       if (!item?.[field]) throw new Error(`${PATH}: en.work[${i}].${field} is required`);
+    if (!(ABOUT_LINKS as readonly unknown[]).includes(item.link ?? ""))
+      throw new Error(
+        `${PATH}: en.work[${i}].link is "${String(item.link)}", not one of ${ABOUT_LINKS.map((link) => `"${link}"`).join(", ")}`,
+      );
   });
 }
 
@@ -55,7 +75,9 @@ function validate(en: About): void {
  * The prose in a locale from a file in Sveltia's single_file layout: each field
  * translated or English. Work items keep their English links, which aren't
  * translated; a translated list of another length than the English one (an item
- * added or removed in English only) is set aside for the English list.
+ * added or removed in English only) is set aside for the English list. A
+ * translation that lost a placeholder the page fills (a link, the list of
+ * places) is set aside for the English text, so the link stays on the page.
  */
 export function aboutFrom(content: Localized<About>, locale: string): About {
   validate(content.en);
@@ -69,7 +91,10 @@ export function aboutFrom(content: Localized<About>, locale: string): About {
           link: en[i].link,
         }))
       : en;
-  return { ...picked, work };
+  const out = { ...picked, work };
+  for (const field of placeholderFields)
+    if (!hasPlaceholder(out[field], field)) out[field] = content.en[field];
+  return out;
 }
 
 const content = file as Localized<About>;

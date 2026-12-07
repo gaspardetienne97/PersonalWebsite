@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { about, aboutFrom, fill, type About } from "./about";
+import { ABOUT_LINKS, about, aboutFrom, fill, type About } from "./about";
 import type { Localized } from "./localize";
 
 describe("fill", () => {
@@ -11,6 +11,12 @@ describe("fill", () => {
   it("leaves unknown placeholders as written", () => {
     expect(fill("{nope}", {})).toBe("{nope}");
   });
+  it("escapes double quotes", () => {
+    expect(fill('Say "hi" to {app}', { app: "<b>x</b>" })).toBe("Say &quot;hi&quot; to <b>x</b>");
+  });
+  it("doesn't fill a placeholder from the object's inherited properties", () => {
+    expect(fill("{constructor}", {})).toBe("{constructor}");
+  });
 });
 
 describe("about", () => {
@@ -19,8 +25,15 @@ describe("about", () => {
     expect(en.lede).toBeTruthy();
     expect(en.work.length).toBeGreaterThan(0);
   });
-  it("falls back to English per field", () => {
-    expect(about("ht").lede).toBeTruthy();
+  it("reads the real file in every locale", () => {
+    for (const locale of ["en", "es", "fr", "ht"]) {
+      const text = about(locale);
+      expect(text.lede).toBeTruthy();
+      expect(text.outside_music).toContain("{woodshed}");
+      expect(text.outside_creative).toContain("{studio}");
+      expect(text.hello_body_social).toContain("{places}");
+      expect(text.work.length).toBe(about("en").work.length);
+    }
   });
   it("gives every work item a title and a body in every language", () => {
     for (const locale of ["en", "es", "fr", "ht"])
@@ -112,6 +125,48 @@ describe("aboutFrom", () => {
   it("fails naming the file when a required English field is empty", () => {
     expect(() => aboutFrom(file({ en: { ...english, lede: "" } }), "en")).toThrow(
       /src\/content\/pages\/about\.json: en\.lede/,
+    );
+  });
+
+  it("keeps English for a translation that lost a placeholder the page fills", () => {
+    const fr = aboutFrom(
+      file({
+        fr: {
+          outside_music: "Musique, sans lien",
+          outside_creative: "Mon {studio}",
+          hello_body_social: "Retrouvez-moi en ligne",
+        },
+      }),
+      "fr",
+    );
+    expect(fr.outside_music).toBe("Music {woodshed}");
+    expect(fr.outside_creative).toBe("Mon {studio}");
+    expect(fr.hello_body_social).toBe("Find me on {places}");
+  });
+
+  it.each([
+    ["outside_music", "{woodshed}"],
+    ["outside_creative", "{studio}"],
+    ["hello_body_social", "{places}"],
+  ] as const)("fails naming the file when the English %s lacks %s", (field, placeholder) => {
+    const en = { ...english, [field]: "No placeholder here" };
+    expect(() => aboutFrom(file({ en }), "en")).toThrow(
+      `src/content/pages/about.json: en.${field} must contain ${placeholder}`,
+    );
+  });
+
+  it("accepts every allowed work link, and a work item without one", () => {
+    const work = [
+      ...ABOUT_LINKS.map((link) => ({ title: "T", body: "B", link })),
+      { title: "T", body: "B" },
+    ];
+    expect(aboutFrom(file({ en: { ...english, work } }), "en").work).toEqual(work);
+  });
+
+  it("fails naming the file when an English work item links somewhere unknown", () => {
+    const work = [{ title: "One", body: "First", link: "blog" as never }];
+    expect(() => aboutFrom(file({ en: { ...english, work } }), "en")).toThrow(
+      /src\/content\/pages\/about\.json: en\.work\[0\]\.link is "blog"/,
     );
   });
 

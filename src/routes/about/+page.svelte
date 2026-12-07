@@ -11,7 +11,7 @@
   import StudioCover from "#lib/components/site/StudioCover.svelte";
   import { name, socials } from "#lib/config.ts";
   import { STUDIO } from "#lib/content/studio.ts";
-  import { about, fill } from "#lib/content/about.ts";
+  import { about, fill, type AboutLink } from "#lib/content/about.ts";
   import { MARKERS } from "#lib/circuit/router.ts";
   import { m } from "@repo/i18n/messages.js";
   import { formatList } from "#lib/utils.ts";
@@ -31,7 +31,7 @@
   const a = $derived(about());
   // Where a work item can lead: the kind of work the site shows, or this page's
   // section about the site.
-  const WORK_LINKS = {
+  const WORK_LINKS: Record<Exclude<AboutLink, "">, { href: string; label: () => string }> = {
     projects: { href: `${resolve("/studio")}?type=projects`, label: m.kind_projects },
     "this-website": { href: "#this-website", label: m.about_site_heading },
   };
