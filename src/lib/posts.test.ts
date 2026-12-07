@@ -8,6 +8,7 @@ import {
   postFile,
   sharedCategories,
 } from "./posts.ts";
+import { formatDate } from "@repo/i18n/format";
 
 describe("hasLatest", () => {
   const dated = (...dates: string[]) => dates.map((date) => ({ date }));
@@ -201,6 +202,28 @@ describe("collectPosts and postFile, over a table of post files", () => {
   it("orders the posts newest first", () => {
     const modules = { ...en("old", { date: "2020-1-1" }), ...en("new", { date: "2025-1-1" }) };
     expect(collectPosts(modules, {}, "en").map((post) => post.slug)).toEqual(["new", "old"]);
+  });
+
+  it("reads an ISO datetime by its day, which the pages can show", () => {
+    const modules = {
+      ...en("iso", { date: "2024-09-16T10:00:00Z" }),
+      ...en("older", { date: "2024-9-15" }),
+      ...en("newer", { date: "2024-9-17 08:00" }),
+    };
+    const posts = collectPosts(modules, {}, "en");
+    expect(posts.map((post) => post.slug)).toEqual(["newer", "iso", "older"]);
+    const iso = posts.find((post) => post.slug === "iso")!;
+    expect(iso.date).toBe("2024-09-16");
+    expect(formatDate(iso.date, "long", "en")).toBe("September 16, 2024");
+  });
+
+  it("fails with the file when an English post's date can't be read", () => {
+    expect(() => collectPosts(en("bad", { date: "not a date" }), {}, "en")).toThrow(
+      '/src/content/blog/en/bad.md: en.date must be a date like 2024-9-16, got "not a date"',
+    );
+    expect(() => collectPosts(en("odd", { date: 20240916 }), {}, "en")).toThrow(
+      "/src/content/blog/en/odd.md: en.date must be a date like 2024-9-16, got 20240916",
+    );
   });
 
   it("finds a post's file: the translation when there is one, English otherwise", () => {

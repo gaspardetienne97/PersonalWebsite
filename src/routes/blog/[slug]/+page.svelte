@@ -18,7 +18,7 @@
   const post = $derived(data.post);
   const Content = $derived(data.Content);
   // A post with no translation into the visitor's language is shown in English.
-  const translated = $derived(post.lang !== data.locale);
+  const shownInEnglish = $derived(post.lang !== data.locale);
 
   // A category's name with a capital, as the list page's chips show it.
   const category = (id: string) => {
@@ -115,7 +115,7 @@
         </li>
       {/if}
     </ul>
-    {#if translated}
+    {#if shownInEnglish}
       <p class="note gm-clear">
         <Languages size={16} aria-hidden="true" />{m.post_in_english()}
       </p>

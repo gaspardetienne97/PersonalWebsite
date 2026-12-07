@@ -104,13 +104,18 @@ export function collectPosts(
     const en = file.metadata;
     if (!slug || !en?.published) continue;
     requireFields(path, en, ["title", "date"]);
+    const date = dayOf(en.date);
+    if (typeof en.date !== "string" || Number.isNaN(parseDate(date).getTime()))
+      throw new Error(
+        `${path}: en.date must be a date like 2024-9-16, got ${JSON.stringify(en.date)}`,
+      );
     const shown = postFile(modules, slug, locale);
     const translation = modules[shown]?.metadata;
     posts.push({
       slug,
       title: translation?.title || en.title!,
       description: translation?.description || en.description || "",
-      date: en.date!,
+      date,
       categories: en.categories ?? [],
       published: true,
       cover: en.cover,
@@ -143,7 +148,17 @@ const CATEGORY_LABELS: Record<string, () => string> = {
 };
 export const categoryLabel = (category: string) => CATEGORY_LABELS[category]?.() ?? category;
 
-/** Dates in front matter look like 2024-9-16; Safari wants slashes. */
+/**
+ * An ISO datetime (2024-09-16T10:00:00Z, as a CMS may write) cut to its day, which
+ * every page can read; 2024-9-16 and 2024-9-16 18:30 stay as written.
+ */
+const dayOf = (date: unknown) =>
+  typeof date === "string" && date.includes("T") ? date.slice(0, 10) : String(date);
+
+/**
+ * Dates in front matter look like 2024-9-16, or 2024-9-16 18:30; Safari wants
+ * slashes. An ISO datetime is read by its day.
+ */
 export function parseDate(date: string): Date {
-  return new Date(date.replaceAll("-", "/"));
+  return new Date(dayOf(date).replaceAll("-", "/"));
 }
