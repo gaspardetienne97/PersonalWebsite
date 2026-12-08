@@ -1,0 +1,38 @@
+# A save from the CMS goes straight to GitHub. This runs the same build the homelab
+# runs, so a save that would break it shows a failed check on its commit within
+# minutes, before the homelab tries (and keeps serving the old site). The build is
+# the content check: the prerendered /content.json loads every content file and
+# fails on a missing field, picture or placeholder.
+name: Content
+on:
+  push:
+    paths:
+      - "src/content/**"
+      - "src/lib/content/**"
+      - "src/lib/posts.ts"
+      - "src/lib/cms/**"
+      - "src/routes/content.json/**"
+      - ".github/workflows/content.yml"
+  pull_request:
+    paths:
+      - "src/content/**"
+      - "src/lib/content/**"
+      - "src/lib/posts.ts"
+      - "src/lib/cms/**"
+      - "src/routes/content.json/**"
+      - ".github/workflows/content.yml"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The pnpm version comes from package.json's packageManager.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Also runs `prepare` (vp config, then the Paraglide compile).
+      - run: pnpm install --frozen-lockfile
+      # Needs no environment: the database, sign-in and CMS settings are read when the server runs.
+      - run: pnpm run build
