@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { adminAccess, adminHeaders, allowsTokenRequest, SVELTIA_SCRIPT_PATHS } from "./guard";
+import {
+  adminAccess,
+  adminHeaders,
+  allowsTokenRequest,
+  authAnswer,
+  SVELTIA_SCRIPT_PATHS,
+} from "./guard";
 import { ADMIN_SCRIPT_HASHES, AUTH_SCRIPT_HASH, SVELTIA_URL } from "./pages";
 
 describe("adminAccess", () => {
@@ -53,6 +59,26 @@ describe("allowsTokenRequest", () => {
         allowsTokenRequest(headers({ "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": dest })),
       ).toBe(false);
     expect(allowsTokenRequest(headers({ "Sec-Fetch-Site": "same-origin" }))).toBe(false);
+  });
+});
+
+describe("authAnswer", () => {
+  const fromEditor = new Headers({ "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": "document" });
+  const typedIn = new Headers({ "Sec-Fetch-Site": "none", "Sec-Fetch-Dest": "document" });
+
+  it("hands the token to the editor's popup", () => {
+    expect(authAnswer(fromEditor, "ghp_abc")).toEqual({ token: "ghp_abc" });
+  });
+
+  it("says the token isn't set, to the editor's popup only", () => {
+    for (const token of [undefined, ""])
+      expect(authAnswer(fromEditor, token)).toEqual({ withheld: "not-set" });
+  });
+
+  it("sends anything else back to the editor, whether or not a token is set", () => {
+    for (const token of ["ghp_abc", undefined])
+      expect(authAnswer(typedIn, token)).toEqual({ withheld: "not-from-editor" });
+    expect(authAnswer(new Headers(), "ghp_abc")).toEqual({ withheld: "not-from-editor" });
   });
 });
 

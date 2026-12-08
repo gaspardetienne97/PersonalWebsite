@@ -4,7 +4,12 @@
  * routes apply them through src/lib/server/cms.ts.
  */
 import { isOwnerEmail } from "#lib/cms/owner.ts";
-import { ADMIN_SCRIPT_HASHES, AUTH_SCRIPT_HASH, SVELTIA_VERSION } from "#lib/cms/pages.ts";
+import {
+  ADMIN_SCRIPT_HASHES,
+  AUTH_SCRIPT_HASH,
+  SVELTIA_VERSION,
+  type AuthAnswer,
+} from "#lib/cms/pages.ts";
 
 /**
  * "off": no owners are configured, so the admin doesn't exist. "sign-in": signed
@@ -34,6 +39,15 @@ export function allowsTokenRequest(headers: Headers): boolean {
   return (
     headers.get("sec-fetch-site") === "same-origin" && headers.get("sec-fetch-dest") === "document"
   );
+}
+
+/**
+ * What /admin/auth answers an owner: the token for the editor's popup, else why
+ * not. A request the editor didn't make isn't told whether a token is set.
+ */
+export function authAnswer(headers: Headers, token: string | undefined): AuthAnswer {
+  if (!allowsTokenRequest(headers)) return { withheld: "not-from-editor" };
+  return token ? { token } : { withheld: "not-set" };
 }
 
 /**

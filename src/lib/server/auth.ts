@@ -31,7 +31,8 @@ import { genericOAuth } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db/index.ts";
 import * as schema from "#lib/server/db/schema.ts";
-import { isOwnerEmail, parseOwnerEmails } from "#lib/cms/owner.ts";
+import { parseOwnerEmails } from "#lib/cms/owner.ts";
+import { adminAccess } from "#lib/cms/guard.ts";
 
 export const AUTHENTIK = "authentik";
 
@@ -108,6 +109,6 @@ export const musicLoginRequired = () => MUSIC_LOGIN === "required";
 /** Owners may use the CMS at /admin. None configured means the admin is off. */
 export const cmsOwners = () => parseOwnerEmails(CMS_OWNER_EMAILS);
 
-/** Whether this user may use the CMS at /admin. */
-export const isOwner = (user: { email: string } | null | undefined) =>
-  !!user && isOwnerEmail(user.email, cmsOwners());
+/** Whether this user may use the CMS at /admin: the same rule as its gate (requireOwner). */
+export const isOwner = (user: { email?: string | null } | null | undefined) =>
+  adminAccess(cmsOwners(), user) === "ok";

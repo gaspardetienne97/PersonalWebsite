@@ -91,13 +91,13 @@ describe("adminPage", () => {
 
 describe("authPage", () => {
   it("answers in the message Sveltia reads", () => {
-    const message = data(authPage("ghp_abc"), "cms-auth") as string;
+    const message = data(authPage({ token: "ghp_abc" }), "cms-auth") as string;
     const [, json] = message.match(/^authorization:github:success:(.+)$/) ?? [];
     expect(JSON.parse(json)).toEqual({ token: "ghp_abc", provider: "github" });
   });
 
   it("sends the token only to the page's own origin", () => {
-    const html = authPage("ghp_abc");
+    const html = authPage({ token: "ghp_abc" });
     expect(html).toContain("const origin = window.location.origin;");
     const calls = [...html.matchAll(/postMessage\(([^)]*)\)/g)].map((match) => match[1]);
     expect(calls.length).toBeGreaterThan(0);
@@ -106,28 +106,48 @@ describe("authPage", () => {
   });
 
   it("replies only to the editor that opened it", () => {
-    const html = authPage("ghp_abc");
+    const html = authPage({ token: "ghp_abc" });
     expect(html).toContain("event.origin !== origin");
     expect(html).toContain("event.source !== window.opener");
     expect(html).toContain('event.data !== "authorizing:github"');
   });
 
-  it("reports an error to the CMS when the server has no token", () => {
-    const message = data(authPage(null), "cms-auth") as string;
+  /** The error the popup reports to the CMS (Sveltia shows `error`; it ignores other keys). */
+  const reported = (html: string) => {
+    const message = data(html, "cms-auth") as string;
     const [, json] = message.match(/^authorization:github:error:(.+)$/) ?? [];
-    // Sveltia shows `error`; it ignores other keys.
-    expect(JSON.parse(json)).toMatchObject({ provider: "github", error: expect.any(String) });
+    return JSON.parse(json);
+  };
+
+  it("tells the CMS when the server has no token", () => {
+    expect(reported(authPage({ withheld: "not-set" }))).toEqual({
+      provider: "github",
+      error: "CMS_GITHUB_TOKEN is not set on the server.",
+    });
+  });
+
+  it("tells the CMS to sign in from the editor when the request didn't come from it", () => {
+    expect(reported(authPage({ withheld: "not-from-editor" }))).toEqual({
+      provider: "github",
+      error:
+        "Open the editor at /admin and sign in from there. If your site session expired, sign in again first.",
+    });
+  });
+
+  it("carries no token when it withholds one", () => {
+    for (const withheld of ["not-set", "not-from-editor"] as const)
+      expect(data(authPage({ withheld }), "cms-auth")).not.toMatch(/success|"token"/);
   });
 
   it("cannot be broken out of by a token", () => {
-    const html = authPage("</script><script>alert(1)");
+    const html = authPage({ token: "</script><script>alert(1)" });
     expect(html).not.toContain("</script><script>");
     // The JSON block and the script.
     expect(html.match(/<\/script>/g)).toHaveLength(2);
   });
 
   it("says what it is when opened on its own", async () => {
-    expect(await render(authPage("ghp_abc"))).toBe("Open this from the editor.");
+    expect(await render(authPage({ token: "ghp_abc" }))).toBe("Open this from the editor.");
   });
 });
 
@@ -136,7 +156,12 @@ describe("inline scripts", () => {
     adminPage({ a: 1 }),
     adminPage({ b: "</script>", backend: { base_url: "https://elsewhere.example" } }),
   ];
-  const auths = [authPage("ghp_one"), authPage("ghp_two"), authPage(null)];
+  const auths = [
+    authPage({ token: "ghp_one" }),
+    authPage({ token: "ghp_two" }),
+    authPage({ withheld: "not-set" }),
+    authPage({ withheld: "not-from-editor" }),
+  ];
 
   it("carry no request data, so their hashes never change", () => {
     expect(inlineScripts(pages[1])).toEqual(inlineScripts(pages[0]));

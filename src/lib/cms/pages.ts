@@ -108,13 +108,28 @@ export function adminPage(config: unknown): string {
   );
 }
 
+/**
+ * What the sign-in popup hands the editor: the token, or why there's none.
+ * "not-set": the server has no CMS_GITHUB_TOKEN. "not-from-editor": the popup
+ * wasn't opened by the editor (see allowsTokenRequest in guard.ts).
+ */
+export type AuthAnswer = { token: string } | { withheld: "not-set" | "not-from-editor" };
+
+/** What Sveltia shows the owner when the token is withheld. Owner-only, so English. */
+const WITHHELD = {
+  "not-set": "CMS_GITHUB_TOKEN is not set on the server.",
+  "not-from-editor":
+    "Open the editor at /admin and sign in from there. If your site session expired, sign in again first.",
+};
+
 /** The sign-in popup's answer: the token, or an error Sveltia shows when there's none. */
-export function authPage(token: string | null): string {
-  const message = token
-    ? `authorization:github:success:${JSON.stringify({ token, provider: "github" })}`
-    : `authorization:github:error:${JSON.stringify({
-        provider: "github",
-        error: "CMS_GITHUB_TOKEN is not set on the server.",
-      })}`;
+export function authPage(answer: AuthAnswer): string {
+  const message =
+    "token" in answer
+      ? `authorization:github:success:${JSON.stringify({ token: answer.token, provider: "github" })}`
+      : `authorization:github:error:${JSON.stringify({
+          provider: "github",
+          error: WITHHELD[answer.withheld],
+        })}`;
   return page("Signing in", dataBlock("cms-auth", message), `<script>${HANDSHAKE}</script>`);
 }
