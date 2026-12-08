@@ -233,6 +233,7 @@
   "private_title": "Privado",
   "private_lede": "Solo tú puedes ver esta página.",
   "private_sign_out": "Cerrar sesión",
+  "private_edit_site": "Editar el sitio",
   "private_notes_label": "Notas privadas",
   "private_empty_title": "Aún no hay nada aquí",
   "private_empty_body": "Esta es tu página detrás del inicio de sesión. Aquí pueden vivir borradores, notas y todo lo que no quieras hacer público."

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from "@repo/i18n/messages.js";
   import LogOut from "@lucide/svelte/icons/log-out";
+  import PenLine from "@lucide/svelte/icons/pen-line";
   import Lock from "@lucide/svelte/icons/lock";
   import * as Avatar from "@repo/ui/avatar";
   import { Button } from "@repo/ui/button";
@@ -30,12 +31,21 @@
         <span class="font-medium">{data.user.name}</span>
         <span class="text-sm text-muted-foreground">{data.user.email}</span>
       </div>
-      <form method="post" action="?/signOut">
-        <Button type="submit" variant="outline" size="sm">
-          <LogOut data-icon="inline-start" aria-hidden="true" />
-          {m.private_sign_out()}
-        </Button>
-      </form>
+      <div class="actions">
+        {#if data.isOwner}
+          <!-- /admin is an endpoint, not a page: load it in full. -->
+          <Button href="/admin" variant="outline" size="sm" data-sveltekit-reload>
+            <PenLine data-icon="inline-start" aria-hidden="true" />
+            {m.private_edit_site()}
+          </Button>
+        {/if}
+        <form method="post" action="?/signOut">
+          <Button type="submit" variant="outline" size="sm">
+            <LogOut data-icon="inline-start" aria-hidden="true" />
+            {m.private_sign_out()}
+          </Button>
+        </form>
+      </div>
     </div>
   </header>
 
@@ -62,7 +72,13 @@
   }
   .who {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.9rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
 </style>

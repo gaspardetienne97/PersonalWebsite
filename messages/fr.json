@@ -233,6 +233,7 @@
   "private_title": "Privé",
   "private_lede": "Vous seul pouvez voir cette page.",
   "private_sign_out": "Se déconnecter",
+  "private_edit_site": "Modifier le site",
   "private_notes_label": "Notes privées",
   "private_empty_title": "Rien ici pour l’instant",
   "private_empty_body": "C’est votre page derrière la connexion. Brouillons, notes et tout ce que vous ne voulez pas rendre public peuvent trouver leur place ici."

@@ -244,6 +244,7 @@
   "private_title": "Private",
   "private_lede": "Only you can see this page.",
   "private_sign_out": "Sign out",
+  "private_edit_site": "Edit site",
   "private_notes_label": "Private notes",
   "private_empty_title": "Nothing here yet",
   "private_empty_body": "This is your page behind the login. Drafts, notes and anything else you don't want public can live here."
