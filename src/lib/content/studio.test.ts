@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STUDIO, STUDIO_KINDS, kindsByWork, newestByKind, zoomSteps } from "./studio";
-import { getLocale, overwriteGetLocale } from "@repo/i18n/runtime.js";
+import { getLocale, locales, overwriteGetLocale } from "@repo/i18n/runtime.js";
+import type { StudioFile } from "./entries";
 
 describe("kindsByWork", () => {
   const kinds = kindsByWork();
@@ -49,41 +50,67 @@ describe("zoomSteps", () => {
   });
 });
 
+// The drawings are edited at /admin, so these check what holds for any content
+// rather than today's drawings.
 describe("the drawings, read from src/content/studio/drawings", () => {
+  const files = import.meta.glob<StudioFile>("/src/content/studio/drawings/*.json", {
+    eager: true,
+    import: "default",
+  });
+  const fileOf = (id: string) => files[`/src/content/studio/drawings/${id}.json`];
   const drawings = STUDIO.drawings;
-  const byId = (id: string) => drawings.find((item) => item.media.id === id)!;
 
-  it("keeps every drawing, in its order", () => {
-    expect(drawings.map((item) => item.media.id)).toEqual([
-      "trace-maze",
-      "lattice",
-      "thicket",
-      "shards",
-      "vase",
-      "red-fold",
-      "curtain",
-      "paisley",
-      "net",
-    ]);
+  it("keeps every published drawing, ordered by its order", () => {
+    const shown = Object.values(files).filter((file) => file.en.published !== false);
+    expect(drawings).toHaveLength(shown.length);
+    const orders = drawings.map((item) => fileOf(item.media.id).en.order ?? Infinity);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
   });
 
-  it("gives a small picture no bigger than its own pixels", () => {
-    const vase = byId("vase").media;
-    if (vase.type !== "image") throw new Error("vase should be an image");
-    expect([vase.width, vase.height]).toEqual([621, 909]);
+  it("gives each a small picture of a real size and a large one for the viewer", () => {
+    for (const { media } of drawings) {
+      if (media.type !== "image") throw new Error(`${media.id} should be an image`);
+      expect(media.width, media.id).toBeGreaterThan(0);
+      expect(media.width, media.id).toBeLessThanOrEqual(720);
+      expect(media.height, media.id).toBeGreaterThan(0);
+      expect(media.small, media.id).toEqual(expect.any(String));
+      expect(media.large, media.id).toEqual(expect.any(String));
+    }
   });
 
-  it("reads its title through the typed entry, in the current language", () => {
-    const paisley = byId("paisley").media;
-    expect(paisley.type).toBe("image");
-    expect(paisley.title).toBe("Paisley");
+  it("reads titles in the current language, English when there's no translation", () => {
     const original = getLocale;
     try {
-      overwriteGetLocale(() => "fr");
-      expect(paisley.title).toBe("Cachemire");
+      for (const locale of locales) {
+        overwriteGetLocale(() => locale);
+        for (const { media } of drawings) {
+          const file = fileOf(media.id);
+          expect(media.title, `${media.id} in ${locale}`).toBe(
+            file[locale]?.title || file.en.title,
+          );
+        }
+      }
     } finally {
       overwriteGetLocale(original);
     }
-    expect(paisley.title).toBe("Paisley");
+  });
+
+  it("follows a change of language on the same entry", () => {
+    // A drawing whose French title differs from its English one, if any.
+    const item = drawings.find(({ media }) => {
+      const file = fileOf(media.id);
+      return file.fr?.title && file.fr.title !== file.en.title;
+    });
+    if (!item) return;
+    const file = fileOf(item.media.id);
+    const original = getLocale;
+    try {
+      overwriteGetLocale(() => "en");
+      expect(item.media.title).toBe(file.en.title);
+      overwriteGetLocale(() => "fr");
+      expect(item.media.title).toBe(file.fr!.title);
+    } finally {
+      overwriteGetLocale(original);
+    }
   });
 });

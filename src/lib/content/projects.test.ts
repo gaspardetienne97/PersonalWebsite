@@ -1,38 +1,71 @@
 import { describe, expect, it } from "vite-plus/test";
-import { getLocale, overwriteGetLocale } from "@repo/i18n/runtime.js";
+import { getLocale, locales, overwriteGetLocale } from "@repo/i18n/runtime.js";
+import type { ProjectFields } from "./entries";
 import { PROJECT_ICONS } from "./icons";
+import type { Localized } from "./localize";
 import { projects } from "./projects";
 
+// The projects are edited at /admin, so these check what holds for any content
+// rather than today's projects.
 describe("the projects, read from src/content/projects", () => {
-  const bySlug = (slug: string) => projects.find((project) => project.slug === slug)!;
+  const files = import.meta.glob<Localized<ProjectFields>>("/src/content/projects/*.json", {
+    eager: true,
+    import: "default",
+  });
+  const fileOf = (slug: string) => files[`/src/content/projects/${slug}.json`];
 
-  it("keeps every project, in its order", () => {
-    expect(projects.map((project) => project.slug)).toEqual([
-      "woodshed",
-      "narrator",
-      "listplay",
-      "this-website",
-    ]);
+  it("keeps every published project, ordered by its order", () => {
+    const shown = Object.values(files).filter((file) => file.en.published !== false);
+    expect(projects).toHaveLength(shown.length);
+    const orders = projects.map((project) => fileOf(project.slug).en.order ?? Infinity);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
   });
 
-  it("gives each its icon, its cover when it has one, and its year", () => {
-    const woodshed = bySlug("woodshed");
-    expect(woodshed.icon).toBe(PROJECT_ICONS.piano);
-    expect(woodshed.cover).toEqual(expect.any(String));
-    expect(woodshed).toMatchObject({ href: "/music", fullscreen: true, year: 2026 });
-    expect(bySlug("listplay").cover).toBeUndefined();
+  it("gives each its icon, its link, and its cover when the file names one", () => {
+    const icons = Object.values(PROJECT_ICONS) as unknown[];
+    for (const project of projects) {
+      const { en } = fileOf(project.slug);
+      expect(icons, project.slug).toContain(project.icon);
+      expect(project.icon, project.slug).toBe(PROJECT_ICONS[en.icon as keyof typeof PROJECT_ICONS]);
+      expect(project.href, project.slug).toBe(en.href);
+      if (en.cover) expect(project.cover, project.slug).toEqual(expect.any(String));
+      else expect(project.cover, project.slug).toBeUndefined();
+    }
   });
 
-  it("answers in the current language each time it is read", () => {
-    const site = bySlug("this-website");
-    expect(site.title).toBe("This website");
+  it("reads its text in the current language, English when there's no translation", () => {
     const original = getLocale;
     try {
-      overwriteGetLocale(() => "fr");
-      expect(site.title).toBe("Ce site");
+      for (const locale of locales) {
+        overwriteGetLocale(() => locale);
+        for (const project of projects) {
+          const file = fileOf(project.slug);
+          const label = `${project.slug} in ${locale}`;
+          expect(project.title, label).toBe(file[locale]?.title || file.en.title);
+          expect(project.summary, label).toBe(file[locale]?.summary || file.en.summary);
+        }
+      }
     } finally {
       overwriteGetLocale(original);
     }
-    expect(site.title).toBe("This website");
+  });
+
+  it("follows a change of language on the same project", () => {
+    // A project whose French summary differs from its English one, if any.
+    const project = projects.find((p) => {
+      const file = fileOf(p.slug);
+      return file.fr?.summary && file.fr.summary !== file.en.summary;
+    });
+    if (!project) return;
+    const file = fileOf(project.slug);
+    const original = getLocale;
+    try {
+      overwriteGetLocale(() => "en");
+      expect(project.summary).toBe(file.en.summary);
+      overwriteGetLocale(() => "fr");
+      expect(project.summary).toBe(file.fr!.summary);
+    } finally {
+      overwriteGetLocale(original);
+    }
   });
 });

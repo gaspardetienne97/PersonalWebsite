@@ -1,20 +1,27 @@
 import { describe, expect, it } from "vite-plus/test";
 
 // The Studio's pictures are resized at build time. This proves the image pipeline
-// (vite-imagetools + sharp) works in the tests. The Nix build proves sharp loads
-// there; studio.ts imports the same resized images, so the build runs real transforms.
+// (vite-imagetools + sharp) works in the tests, on whichever picture the Studio
+// has first. The Nix build proves sharp loads there; studio.ts imports the same
+// resized images, so the build runs real transforms.
 // imagetools 12 never upscales unless asked to (`allowUpscale`), so no directive
 // is needed to keep a small picture from being blown up.
-const smalls = import.meta.glob<{ src: string; width: number; height: number; format: string }>(
-  "/src/content/studio/drawings/trace-maze.webp",
+type Meta = { src: string; width: number; height: number; format: string };
+const originals = import.meta.glob<Meta>(
+  "/src/content/studio/*/*.{webp,png,jpg,jpeg,avif,WEBP,PNG,JPG,JPEG,AVIF}",
+  { eager: true, query: "?as=metadata", import: "default" },
+);
+const smalls = import.meta.glob<Meta>(
+  "/src/content/studio/*/*.{webp,png,jpg,jpeg,avif,WEBP,PNG,JPG,JPEG,AVIF}",
   { eager: true, query: "?w=720&format=webp&as=metadata", import: "default" },
 );
 
 describe("image pipeline", () => {
-  it("resizes to 720px wide and reports the size", async () => {
-    expect(Object.keys(smalls)).toHaveLength(1);
-    const [meta] = Object.values(smalls);
-    expect(meta.width).toBe(720);
+  it("resizes to at most 720px wide and reports the size", async ({ skip }) => {
+    const [path] = Object.keys(smalls).sort();
+    if (!path) skip("the Studio has no pictures");
+    const meta = smalls[path];
+    expect(meta.width).toBe(Math.min(720, originals[path].width));
     expect(meta.height).toBeGreaterThan(0);
     expect(meta.format).toBe("webp");
 
