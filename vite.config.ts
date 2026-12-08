@@ -9,7 +9,7 @@ import { withPwa } from "@vite-pwa/sveltekit";
 import { defineConfig, type UserConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
-import { pwaOptions } from "./pwa.config";
+import { contentAssetsPlugin, pwaOptions } from "./pwa.config";
 
 function buildOptions(isSsrBuild?: boolean): UserConfig["build"] {
   // One rolldownOptions for everything: when both it and rollupOptions are set,
@@ -108,6 +108,8 @@ export default defineConfig(({ command, isSsrBuild }): UserConfig => ({
       smart_punctuation: true,
       highlight: highlightCodeBlock,
     }),
+    // src/content pictures go to _app/immutable/content, outside the precache.
+    contentAssetsPlugin(),
     // The PWA plugin wraps SvelteKit's own plugin and passes these options to it.
     withPwa({ preprocess: [vitePreprocess()], adapter: adapter() }, pwaOptions),
   ],
