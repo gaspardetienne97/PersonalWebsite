@@ -36,9 +36,10 @@ owner asking:
   copies of bits-ui, and a menu built from parts of both lost its context in the
   production build (the phone menu was dead). If you need a part `@repo/ui` doesn't
   export yet, export it there (as `ContentStatic` and `PlainRadioItem` were).
-- Studio content: [src/lib/content/studio.ts](../../content/studio.ts) (how to add a piece
-  is at the top of the file). Projects: `src/lib/content/projects.ts`. Nav and socials:
-  `src/lib/config.ts`.
+- Content (the Studio, projects, the About page's prose, blog posts) lives in `src/content/`
+  and is edited at `/admin` by owners; see Content & Routing in the root `AGENTS.md`. The
+  loaders are in [src/lib/content/](../../content/) (how to add a Studio piece is at the top
+  of `studio.ts`) and `src/lib/posts.ts`. Nav and socials: `src/lib/config.ts`.
 
 ## The parts to reuse
 
@@ -123,8 +124,8 @@ swatches), never for text.
   `--primary` is the bright foreground so the main button never reads as disabled grey.
 - **Honest content.** Never invent facts about the owner or their work (dates, media, job
   history, a portrait, an email). Where owner content is missing, build the slot so it shows
-  nothing when empty. Don't edit the posts in `src/lib/blog-posts/` or rewrite the owner's
-  sentences about themselves.
+  nothing when empty. Don't edit the posts or other prose in `src/content/` unasked (the
+  owner edits them at `/admin`), or rewrite the owner's sentences about themselves.
 - **Never remove a feature.** Moving, merging and renaming are fine when it stays reachable.
 - **Every visible string is a message** in all four locales (see the root `AGENTS.md`).
   Copy: plain words, no em or en dashes as punctuation, no "it's not just X, it's Y", none

@@ -1,7 +1,43 @@
 # Git-based CMS: design
 
 Date: 2026-12-06
-Status: approved design, not yet implemented
+Status: implemented (see Changed during implementation)
+
+## Changed during implementation
+
+The sections below are the design as approved. The build differs in these ways:
+
+- **JSON, not YAML.** Content files are `.json` (blog posts stay Markdown with front
+  matter). Each Studio item, project and the About page is one locale-keyed file in
+  Sveltia's `single_file` i18n layout: every field under `en`, translations of some
+  fields under `es`, `fr`, `ht`. Blog posts use `multiple_folders`
+  (`src/content/blog/<locale>/<slug>.md`).
+- **vite-imagetools, not `@sveltejs/enhanced-img`.** `studio.ts` globs the pictures with
+  `?w=720&format=webp&as=metadata` for the grid and `?w=1600` for the viewer.
+- **`/admin` is one `+server.ts` HTML page**, with the CMS config inlined in a JSON block;
+  there is no `/admin/config.yml` route. The sign-in popup is `/admin/auth`.
+- **The build is the content check.** A prerendered `src/routes/content.json` loads every
+  content file and throws on a missing required field, picture or placeholder, so bad
+  content fails `vp build` (and the homelab keeps the previous generation). A GitHub
+  Action (`.github/workflows/content.yml`) runs the same build on each content commit.
+- **Sveltia pinned**: 5.6.6 from unpkg with a Subresource Integrity hash (`SVELTIA_VERSION`
+  and `SVELTIA_INTEGRITY` in `src/lib/cms/pages.ts`); upgrades are deliberate.
+- **Token handoff** is gated by the owner check and by Fetch Metadata: `/admin/auth` hands
+  over the token only to a same-origin top-level navigation (a popup opened by the editor),
+  posts it only to its opener on the site's origin, and both pages send
+  `Cross-Origin-Opener-Policy: same-origin` so the popup keeps its opener.
+
+Open items:
+
+- **Owner-email trust**: owners are matched by the email Authentik reports; that is only as
+  strong as Authentik's email verification.
+- **Token in localStorage**: Sveltia keeps the GitHub token in the browser's
+  localStorage, so script running on `/admin` could read it. Keep the PAT fine-grained
+  (this repo, contents only).
+- **unpkg CSP breadth**: `script-src` allows all of `https://unpkg.com/`, since Sveltia
+  imports more modules at run time that SRI doesn't cover.
+- **Branch and deploy source**: saves go to `main` on GitHub, while the homelab builds
+  from its flake input; confirm both point at the same branch before relying on the CMS.
 
 ## Goal
 

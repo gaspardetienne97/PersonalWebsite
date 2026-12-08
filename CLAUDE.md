@@ -111,7 +111,7 @@ Every visible string goes through a message: headings, body copy, button labels,
 - **Prerendering**: a prerendered page is built once, in English. A page with translated text needs `export const prerender = false` (see `src/routes/about/+page.ts`).
 - **Switching language**: call `setLocale()` from `@repo/i18n/runtime.js`, which sets the cookie and reloads. Don't build per-locale URLs or read `navigator.language` yourself.
 - **Tests stay in English**: unit tests (Node and the browser runner) and Playwright run with English as the locale, so the English messages must keep the exact wording the tests and the rest of the app expect. Moving a string into a message must not change its English.
-- **Not translated**: blog post bodies in `src/lib/blog-posts/`, and content people make themselves (journal entries, uploaded files, song titles).
+- **Not translated**: content people make themselves (journal entries, uploaded files, song titles). The site's own content (Studio, projects, About, blog posts) is translated in its files in `src/content/`, not in messages (see Content & Routing).
 - **Adding a locale**: add it to `locales` in `project.inlang/settings.json`, create `<locale>.json` next to every `en.json` under `messages/`, add its endonym to the language menus, and add it to `LOCALES` in `src/lib/i18n.test.ts`. If `Intl` lacks data for it, handle it in `packages/i18n/src/format.ts` the way `ht` is.
 - **Woodshed's learning paths** (`packages/music-core/src/data/paths/*.json`) are not messages: each language has one dictionary, `packages/music-core/src/data/paths/i18n/<locale>.json`, from the English string to its translation, loaded for the current language by the music layout (`progress/path-text.ts`). A string with no entry shows in English, so editing a path's English never shows a stale translation. After editing path text, run `node packages/music-core/scripts/path-text.mjs` to see what each language is missing, `… <locale> --missing` for the list, and `… <locale> --prune` to drop entries no longer used. Song titles and artists stay as they are.
 - **Woodshed and Narrator conventions**: the drill modes are Check (Prueba / Contrôle / Tès) and Practice (Práctica / Pratique / Pratik). Look up a control's existing translation in `messages/music/*/` before naming it in other text, so instructions match the buttons. Display text that code needs to recognise (timing rows, saved lick sources, section labels, strum prefixes) carries an id or `kind` instead: never compare or regex-match translated text.
@@ -141,17 +141,17 @@ The app uses **two hooks** in sequence ([hooks.server.ts:37](src/hooks.server.ts
 - Read them for context, but do NOT stage, commit, delete, or "clean up" these unless the user explicitly asks for that exact action. They may be excluded via `.git/info/exclude` rather than `.gitignore`.
 
 ### Content & Routing
-- Blog posts in [src/lib/blog-posts/](src/lib/blog-posts/) (markdown with frontmatter)
+- **Content lives in [src/content/](src/content/)**, not in code: the Studio (`studio/<kind>/<id>.json` next to its picture or media), the projects (`projects/<slug>.json` and cover), the About page's prose (`pages/about.json`) and blog posts (`blog/<locale>/<slug>.md`, Markdown with front matter; English is the original and a post can be translated per locale). Each JSON file holds every language: all fields under `en`, translations under `es`, `fr`, `ht`.
+- **Edited at `/admin`** (Sveltia CMS, saving to GitHub) by owners only: the signed-in users whose email is in `CMS_OWNER_EMAILS`. Without it set, `/admin` and `/admin/auth` are 404. Code in [src/lib/cms/](src/lib/cms/) (config, pages, guard) and [src/lib/server/cms.ts](src/lib/server/cms.ts). The CMS's own interface is English only by design (an owner tool); the content it edits is translated. Hand edits to the files work too.
+- **Loaders** in [src/lib/content/](src/lib/content/) (`studio.ts`, `projects.ts`, `about.ts`, through `entries.ts` and `localize.ts`) and [src/lib/posts.ts](src/lib/posts.ts) read the files at build time; a missing or empty translation shows the English. Text fields are getters, so they follow the current locale.
+- **Bad content fails the build**: the prerendered [src/routes/content.json](src/routes/content.json/+server.ts) loads every file and throws on a missing required field, picture or placeholder, naming the file. The GitHub Action [.github/workflows/content.yml](.github/workflows/content.yml) runs the build on every content change, so a broken save shows a failed check. Tests check invariants of the content, never today's wording.
 - MDsveX processes `.md`, `.mdx`, `.svx` files (an mdsvex Vite plugin in [vite.config.ts](vite.config.ts))
-- Site config in [src/lib/config.ts](src/lib/config.ts) (title, description, projects array)
+- Site config in [src/lib/config.ts](src/lib/config.ts) (name, title, nav, socials)
 - Routes follow SvelteKit conventions in [src/routes/](src/routes/)
 
 ### Testing Strategy
-- **Vitest**: Two test environments configured in [vite.config.ts:17-44](vite.config.ts#L17-L44)
-  - `client`: Browser environment (Playwright) for `.svelte.test/spec.ts` files
-  - `server`: Node environment for regular `.test/spec.ts` files
-- **Playwright**: E2E tests for full user flows
-- Server-side code in `src/lib/server/` is excluded from browser tests
+- **Vitest** runs every `.test/spec.ts` file under `src/` and `packages/` in headless Chromium (browser mode, Playwright provider), configured under `test` in [vite.config.ts](vite.config.ts); there is no separate Node environment
+- **Playwright**: E2E tests for full user flows in [e2e/](e2e/), against a production build (`vp build && vp preview` on port 4173) unless `PW_BASE_URL` points at a running server
 
 ## Key Patterns
 
