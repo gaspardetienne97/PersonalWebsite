@@ -9,7 +9,7 @@
  * Blog posts are one Markdown file per language instead.
  */
 import { locales } from "@repo/i18n/runtime.js";
-import { ABOUT_LINKS } from "#lib/content/about.ts";
+import { ABOUT_LINKS, ABOUT_PLACEHOLDERS } from "#lib/content/about.ts";
 import { PROJECT_ICONS } from "#lib/content/icons.ts";
 import type { StudioKind } from "#lib/content/studio.ts";
 
@@ -63,6 +63,12 @@ export type CmsField = {
   choose_url?: boolean;
   /** color: let the hex value be typed as well as picked. */
   allowInput?: boolean;
+  /**
+   * A regular expression (as a string: the config travels as JSON) a non-empty
+   * value must match before it can be saved, and the message shown when it
+   * doesn't. A translatable field is checked in every language.
+   */
+  pattern?: [string, string];
 };
 
 type Translation = true | { structure: "multiple_folders"; initial_locales: "default" };
@@ -107,8 +113,6 @@ export type CmsCollection = (CmsEntryCollection | CmsFileCollection) & {
   extension?: string;
 };
 
-export type CmsConfig = ReturnType<typeof cmsConfig>;
-
 const optional = { required: false } as const;
 /**
  * A field written in every language. Required in English only (unless made
@@ -131,10 +135,12 @@ const order = fixed("order", "Order", "number", {
   hint: "Lower comes first; pieces without one come last.",
   ...optional,
 });
+// The repository is public and the client bundle holds every post's text, so a
+// draft is unlisted, not private.
 const published = (on: boolean) =>
   fixed("published", "Published", "boolean", {
     default: on,
-    hint: on ? "Turn off to hide it from the site." : "Turn on to show it on the site.",
+    hint: "Off hides it from the site, but it's still public in the GitHub repository.",
   });
 
 /** Images, audio and video the build can read (see the globs in studio.ts). */
@@ -228,7 +234,14 @@ const projects = entries("projects", "Projects", "Project", "src/content/project
   text("title", "Title"),
   text("summary", "Summary", "string", { hint: "One line, shown on the card." }),
   text("description", "Description", "text"),
-  fixed("href", "Link", "string", { hint: "A path on this site, like /pdf, or a full URL." }),
+  fixed("href", "Link", "string", {
+    hint: "A path on this site, like /pdf, or a full https:// URL.",
+    // "//host" would leave the site, and javascript: or http: links have no place here.
+    pattern: [
+      "^(?:/(?!/)|https://[^/\\s])\\S*$",
+      "Give a path on this site starting with one /, like /pdf, or a full https:// URL.",
+    ],
+  }),
   fixed("fullscreen", "Opens full screen", "boolean", { default: false }),
   fixed("stack", "Built with", "list", optional),
   fixed("icon", "Icon", "select", { options: Object.keys(PROJECT_ICONS) }),
@@ -271,7 +284,11 @@ const blog: CmsEntryCollection = {
     fixed("categories", "Categories", "list", optional),
     fixed("cover", "Cover", "image", { accept: IMAGE_TYPES, ...optional }),
     published(false),
-    text("body", "Body", "markdown"),
+    // mdsvex compiles each post as a Svelte component: a brace opens an expression,
+    // and a tag like <script> passes through as code. A lone < is escaped.
+    text("body", "Body", "markdown", {
+      hint: "Curly braces { } in the text break the site's build: put them in `code`, or write `&#123;` and `&#125;`. Put HTML tags meant as text, like `<script>`, in `code` too.",
+    }),
   ],
 };
 
@@ -280,7 +297,17 @@ const LINK_LABELS: Record<Exclude<(typeof ABOUT_LINKS)[number], "">, string> = {
   "this-website": "About this website",
 };
 
-const placeholder = (name: string) => `{${name}} becomes a link; keep it in every language.`;
+/**
+ * A field the page fills with a link or a list: its {placeholder} must survive
+ * in every language, or the page falls back to English for it.
+ */
+const keeps = (field: keyof typeof ABOUT_PLACEHOLDERS, becomes: string): Partial<CmsField> => {
+  const name = ABOUT_PLACEHOLDERS[field];
+  return {
+    hint: `{${name}} becomes ${becomes}; keep it in every language.`,
+    pattern: [`\\{${name}\\}`, `Keep {${name}} in the text: it becomes ${becomes}.`],
+  };
+};
 
 const pages: CmsFileCollection = {
   name: "pages",
@@ -316,17 +343,23 @@ const pages: CmsFileCollection = {
           ],
         }),
         text("outside_heading", "Outside work heading"),
-        text("outside_music", "Outside work: music", "text", { hint: placeholder("woodshed") }),
-        text("outside_creative", "Outside work: making things", "text", {
-          hint: placeholder("studio"),
-        }),
+        text("outside_music", "Outside work: music", "text", keeps("outside_music", "a link")),
+        text(
+          "outside_creative",
+          "Outside work: making things",
+          "text",
+          keeps("outside_creative", "a link"),
+        ),
         text("site_intro", "About this website", "text"),
         text("intro_heading", "Intro heading"),
         text("intro_body", "Intro text", "text"),
         text("hello_body", "Say hello", "text"),
-        text("hello_body_social", "Say hello, with social links", "text", {
-          hint: "{places} becomes the list of places to find me; keep it in every language.",
-        }),
+        text(
+          "hello_body_social",
+          "Say hello, with social links",
+          "text",
+          keeps("hello_body_social", "the list of places to find me"),
+        ),
       ],
     },
   ],

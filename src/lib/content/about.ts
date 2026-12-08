@@ -33,14 +33,14 @@ export type About = {
 
 const PATH = "src/content/pages/about.json";
 /** The fields the page fills with HTML or a list, and the placeholder each must keep. */
-const PLACEHOLDERS = {
+export const ABOUT_PLACEHOLDERS = {
   outside_music: "woodshed",
   outside_creative: "studio",
   hello_body_social: "places",
 } as const;
-const placeholderFields = Object.keys(PLACEHOLDERS) as (keyof typeof PLACEHOLDERS)[];
-const hasPlaceholder = (text: string, field: keyof typeof PLACEHOLDERS) =>
-  text.includes(`{${PLACEHOLDERS[field]}}`);
+const placeholderFields = Object.keys(ABOUT_PLACEHOLDERS) as (keyof typeof ABOUT_PLACEHOLDERS)[];
+const hasPlaceholder = (text: string, field: keyof typeof ABOUT_PLACEHOLDERS) =>
+  text.includes(`{${ABOUT_PLACEHOLDERS[field]}}`);
 const REQUIRED: (keyof About)[] = [
   "lede",
   "work_intro",
@@ -60,7 +60,7 @@ function validate(en: About): void {
   requireFields(PATH, en, REQUIRED);
   for (const field of placeholderFields)
     if (!hasPlaceholder(en[field], field))
-      throw new Error(`${PATH}: en.${field} must contain {${PLACEHOLDERS[field]}}`);
+      throw new Error(`${PATH}: en.${field} must contain {${ABOUT_PLACEHOLDERS[field]}}`);
   en.work.forEach((item, i) => {
     for (const field of ["title", "body"] as const)
       if (!item?.[field]) throw new Error(`${PATH}: en.work[${i}].${field} is required`);

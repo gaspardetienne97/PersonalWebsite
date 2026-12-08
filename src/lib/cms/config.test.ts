@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { locales } from "@repo/i18n/runtime.js";
 import { PROJECT_ICONS } from "#lib/content/icons.ts";
-import { ABOUT_LINKS, type About } from "#lib/content/about.ts";
+import { ABOUT_LINKS, ABOUT_PLACEHOLDERS, type About } from "#lib/content/about.ts";
 import { STUDIO_KINDS } from "#lib/content/studio.ts";
 import type { ProjectFields, StudioFields } from "#lib/content/entries.ts";
 import type { Post } from "#lib/types.ts";
@@ -26,6 +26,11 @@ const optionValues = (f: CmsField) =>
 /** Required in English: Sveltia's default (absent), or a list of locales that includes it. */
 const isRequired = (f: CmsField) =>
   f.required === undefined || (Array.isArray(f.required) && f.required.includes("en"));
+/** Whether Sveltia would accept a non-empty value: it builds a RegExp from the string. */
+const passes = (f: CmsField, value: string) => {
+  if (!f.pattern) throw new Error(`no pattern on "${f.name}"`);
+  return new RegExp(f.pattern[0]).test(value);
+};
 /** Every field, list subfields included. */
 const allFields = (fields: CmsField[]): CmsField[] =>
   fields.flatMap((f) => [
@@ -140,6 +145,21 @@ describe("cmsConfig", () => {
     }
   });
 
+  it("gives every pattern a valid regular expression and a message", () => {
+    for (const c of config.collections)
+      for (const f of allFields(fieldsOf(c)))
+        if (f.pattern) {
+          expect(() => new RegExp(f.pattern![0]), `${c.name}.${f.name}`).not.toThrow();
+          expect(f.pattern[1], `${c.name}.${f.name}`).not.toBe("");
+        }
+  });
+
+  it("says that switching off Published hides an entry but doesn't make it private", () => {
+    for (const c of config.collections)
+      for (const f of fieldsOf(c))
+        if (f.name === "published") expect(f.hint, c.name).toMatch(/still public in the GitHub/);
+  });
+
   it("offers only icons the code can draw", () => {
     const icon = field(fieldsOf(collection("projects")), "icon");
     expect(icon.widget).toBe("select");
@@ -218,6 +238,21 @@ describe("projects collection", () => {
       expect(isRequired(field(fields, name)), name).toBe(true);
   });
 
+  it("accepts a link only to a path on this site or an https:// URL", () => {
+    const href = field(fields, "href");
+    for (const ok of ["/pdf", "/", "/about#this-website", "https://example.com/x?y=1"])
+      expect(passes(href, ok), ok).toBe(true);
+    for (const bad of [
+      "//example.com",
+      "pdf",
+      "http://example.com",
+      "https://",
+      "javascript:alert(1)",
+      "/pdf and more",
+    ])
+      expect(passes(href, bad), bad).toBe(false);
+  });
+
   it("lists colours as colour pickers", () => {
     expect(field(fields, "colors").field?.widget).toBe("color");
   });
@@ -244,6 +279,10 @@ describe("blog collection", () => {
 
   it("requires a title and a date", () => {
     for (const name of ["title", "date"]) expect(isRequired(field(fields, name)), name).toBe(true);
+  });
+
+  it("warns that braces in a post break the build", () => {
+    expect(field(fields, "body").hint).toMatch(/Curly braces/);
   });
 
   it("writes the date alone, the way the posts already do", () => {
@@ -295,10 +334,16 @@ describe("about page", () => {
     }
   });
 
-  it("warns about the placeholders the page fills", () => {
-    expect(field(fields, "outside_music").hint).toContain("{woodshed}");
-    expect(field(fields, "outside_creative").hint).toContain("{studio}");
-    expect(field(fields, "hello_body_social").hint).toContain("{places}");
+  it("won't save a language's text without the placeholder the page fills", () => {
+    for (const [name, placeholder] of Object.entries(ABOUT_PLACEHOLDERS)) {
+      const f = field(fields, name);
+      expect(f.hint, name).toContain(`{${placeholder}}`);
+      // Checked in every language, since a translation without it falls back to English.
+      expect(f.i18n, name).toBe(true);
+      expect(passes(f, `Before {${placeholder}} after.`), name).toBe(true);
+      expect(passes(f, `Before ${placeholder} after.`), name).toBe(false);
+      expect(passes(f, `Before {${placeholder.toUpperCase()}} after.`), name).toBe(false);
+    }
   });
 });
 
