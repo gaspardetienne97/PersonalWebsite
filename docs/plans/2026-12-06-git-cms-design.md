@@ -65,7 +65,7 @@ Content leaves TypeScript and becomes data files under `src/content/`:
 
 ```
 src/content/
-  blog/<slug>/{en,es,fr,ht}.md          mdsvex posts, one file per language (en required)
+  blog/{en,es,fr,ht}/<slug>.md          mdsvex posts, one file per language (en required)
   studio/<kind>/<id>.yml + <id>.<ext>   doodles, drawings, music, paintings, photos, videos
   projects/<slug>.yml (+ cover image)   title, summary, description, stack, href, year,
                                         fullscreen, icon (name), colors
@@ -106,7 +106,7 @@ A one-off script moves today's entries out of `studio.ts` and `projects.ts`, and
 About sections out of `about/+page.svelte`. It carries their existing translations from
 `packages/i18n` (`m.drawing_*`, `m.project_*`, `m.about_work_*`, ...) into the new
 files, then removes those keys from the message files. Blog posts move from
-`src/lib/blog-posts/<slug>.md` to `src/content/blog/<slug>/en.md`.
+`src/lib/blog-posts/<slug>.md` to `src/content/blog/<locale>/<slug>.md`.
 
 ## 2. The admin
 

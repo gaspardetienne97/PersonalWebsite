@@ -4,7 +4,9 @@ For the agent that runs the homelab, and for the owner. The site now has a
 content editor at `/admin`. This file says what it needs in production, what has
 to be done by hand, and how to check it.
 
-Branch: `ge/git-cms` (not merged or pushed yet). Code: `src/routes/admin/`,
+Built on the `ge/git-cms` branch; none of it is live until that branch is merged
+and pushed to GitHub `main` (`git branch -r --contains ge/git-cms` lists
+`origin/main` once it is). Code: `src/routes/admin/`,
 `src/lib/cms/`, `src/lib/server/cms.ts`, content in `src/content/`. The homelab
 side is on the `website-cms-updater` branch of `nixos-config`
 (`modules/system/personal-website.nix`).
@@ -161,8 +163,18 @@ report your email gets `/admin`, and with it a token that can write to the repo.
 - **The CMS interface is English only.** It edits all four languages' content,
   but its own buttons and labels aren't translated.
 - **Saves land on GitHub, not on your machine.** Before working locally,
-  `git pull` on `main`, or your next push will be rejected (or worse, merged
-  over a save).
+  `git pull --ff-only` on `main`, or your next push will be rejected (or worse,
+  merged over a save).
+- **Drafts are unlisted, not private.** The repository is public and the site's
+  JavaScript carries every entry's text, so a post or piece with **Published**
+  off is hidden from the site's pages but anyone can still read it on GitHub.
+  Don't save anything in the editor you wouldn't publish.
+- **The token is code execution on the homelab.** It can change any file on
+  `main`, not only `src/content/`, and the updater builds whatever is on `main`
+  and runs it as the site's service. Whoever holds the token (including a script
+  that reads it from the browser, above) can run code on the homelab. Keep it
+  short-lived, revoke it at the first doubt, and keep untrusted scripts
+  (third-party embeds, analytics, tag managers) off the site.
 - **A rollback is temporary** while the updater runs: it builds `main` again on
   its next run. Stop the timer, or fix `main`.
 - **A bad deploy that builds but crashes** isn't caught: the updater restarts the

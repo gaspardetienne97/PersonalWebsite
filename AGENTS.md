@@ -183,7 +183,9 @@ This project uses Svelte 5 with runes. When working with components:
 ### Git & Commit Workflow
 - Do **not** commit directly to `main`/`master` (a `PreToolUse` hook blocks it). Work on a feature branch, then merge to `main` locally with `git merge --ff-only <branch>`.
 - A pre-commit hook auto-formats staged files (`vp fmt`); expect reformatting on commit.
-- Do **not** push unless the user explicitly asks — `main` is intentionally kept ahead of `origin` and local-only.
+- `origin/main` can move without you: once the CMS at `/admin` is live, it commits content (`src/content/**`) straight to GitHub `main`. Update before starting local work and again before merging into `main` (`git checkout main && git pull --ff-only`, then rebase the branch onto it if it moved). Never force-push `main`.
+- Pushing `main` is deploying once the homelab's site-only updater is enabled in `nixos-config` (see [handoff/homelab-cms.md](handoff/homelab-cms.md)): it builds `origin/main` every 15 minutes and runs it, so anything pushed is live within about 15 minutes. Until it's enabled, the homelab runs the build locked in `nixos-config` and a push changes nothing live.
+- Either way, do **not** push unless the owner explicitly asks.
 - One logical commit per unit of work; stage only the files for that change. The working tree may carry unrelated local-only deletions/edits (see "Local Planning And Prototype Files") — never sweep them into a commit.
 
 ### Development Discipline
