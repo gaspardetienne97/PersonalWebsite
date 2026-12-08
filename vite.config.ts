@@ -193,6 +193,9 @@ export default defineConfig(({ command, isSsrBuild }): UserConfig => ({
       "project.inlang/**",
       "packages/i18n/paraglide/**",
       "**/*.md",
+      // Sveltia CMS writes these and commits them to GitHub in its own JSON style;
+      // reformatting them would fight every save and fail `vp fmt --check`.
+      "src/content/**",
     ],
   },
   lint: {
