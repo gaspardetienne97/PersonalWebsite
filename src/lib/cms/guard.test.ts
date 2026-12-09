@@ -9,11 +9,18 @@ import {
 import { ADMIN_SCRIPT_HASHES, AUTH_SCRIPT_HASH, SVELTIA_URL } from "./pages";
 
 describe("adminAccess", () => {
-  const owners = ["me@example.com"];
+  const owners = { emails: ["me@example.com"], group: "homelab-admin" };
+  const owner = { email: "me@example.com", groups: ["family", "homelab-admin"] };
 
-  it("is off for everyone when there are no owners, signed in or not", () => {
-    expect(adminAccess([], null)).toBe("off");
-    expect(adminAccess([], { email: "me@example.com" })).toBe("off");
+  it("is off for everyone without owner emails or an owner group, signed in or not", () => {
+    for (const off of [
+      { emails: [], group: "homelab-admin" },
+      { emails: ["me@example.com"], group: "" },
+      { emails: [], group: "" },
+    ]) {
+      expect(adminAccess(off, null)).toBe("off");
+      expect(adminAccess(off, owner)).toBe("off");
+    }
   });
 
   it("asks a signed-out visitor to sign in", () => {
@@ -22,14 +29,27 @@ describe("adminAccess", () => {
   });
 
   it("denies anyone signed in who isn't an owner, or has no email", () => {
-    expect(adminAccess(owners, { email: "you@example.com" })).toBe("denied");
-    expect(adminAccess(owners, { email: "" })).toBe("denied");
-    expect(adminAccess(owners, { email: null })).toBe("denied");
-    expect(adminAccess(owners, {})).toBe("denied");
+    const groups = owner.groups;
+    expect(adminAccess(owners, { email: "you@example.com", groups })).toBe("denied");
+    expect(adminAccess(owners, { email: "", groups })).toBe("denied");
+    expect(adminAccess(owners, { email: null, groups })).toBe("denied");
+    expect(adminAccess(owners, { groups })).toBe("denied");
   });
 
-  it("lets an owner in, whatever the case of their email", () => {
-    expect(adminAccess(owners, { email: "Me@Example.com" })).toBe("ok");
+  it("denies an owner's email outside the owner group, which anyone could type when invited", () => {
+    expect(adminAccess(owners, { email: "me@example.com", groups: ["family"] })).toBe("denied");
+    expect(adminAccess(owners, { email: "me@example.com", groups: [] })).toBe("denied");
+    expect(adminAccess(owners, { email: "me@example.com", groups: null })).toBe("denied");
+    expect(adminAccess(owners, { email: "me@example.com" })).toBe("denied");
+    // Group names are compared exactly, as Authentik names them.
+    expect(adminAccess(owners, { email: "me@example.com", groups: ["Homelab-Admin"] })).toBe(
+      "denied",
+    );
+  });
+
+  it("lets an owner in: their email, whatever its case, and the owner group", () => {
+    expect(adminAccess(owners, owner)).toBe("ok");
+    expect(adminAccess(owners, { ...owner, email: "Me@Example.com" })).toBe("ok");
   });
 });
 

@@ -9,7 +9,7 @@ import type { RequestHandler } from "./$types";
  * origin must be the one the browser sees: behind the homelab's proxy that's
  * adapter-node's ORIGIN, which sign-in already needs (handoff/homelab-auth.md).
  */
-export const GET: RequestHandler = (event) => {
-  requireOwner(event);
+export const GET: RequestHandler = async (event) => {
+  await requireOwner(event);
   return new Response(adminPage(cmsConfig(event.url.origin)), { headers: adminHeaders("admin") });
 };

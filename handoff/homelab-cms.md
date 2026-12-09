@@ -14,8 +14,12 @@ side is on the `website-cms-updater` branch of `nixos-config`
 ## What the CMS does
 
 `/admin` serves Sveltia CMS to the site's owners only: you must be signed in
-through Authentik with an email listed in `CMS_OWNER_EMAILS`. Signed-out visitors
-are sent to sign in, and anyone else gets a 404. Its GitHub sign-in hands the
+through Authentik with an email listed in `CMS_OWNER_EMAILS` **and** be in the
+Authentik group `CMS_OWNER_GROUP` (`homelab-admin`). The email alone isn't enough
+because whoever enrolls through an invitation types their own; only an Authentik
+admin can put someone in a group. The site reads the groups from the ID token
+Authentik issued at sign-in, so a group change takes effect at the user's next
+sign-in. Signed-out visitors are sent to sign in, and anyone else gets a 404. Its GitHub sign-in hands the
 editor a token from the server's environment (`CMS_GITHUB_TOKEN`), and every save
 is a commit straight to `main` on `github:gaspardetienne97/PersonalWebsite`. The
 live site doesn't change on its own; what goes live, and when:
@@ -101,6 +105,7 @@ website = {
   cms = {
     enable = true;
     ownerEmails = [ "<your email, exactly as Authentik has it>" ];
+    # ownerGroup = "homelab-admin";   # the default
   };
 };
 ```
@@ -111,6 +116,10 @@ website = {
 - `cms.ownerEmails` becomes `CMS_OWNER_EMAILS` (comma-separated; matched
   case-insensitively). It's not a secret and is visible in the unit. Left empty,
   `/admin` stays off and the build warns.
+- `cms.ownerGroup` becomes `CMS_OWNER_GROUP`: the Authentik group owners must also
+  be in, compared exactly. The site asks Authentik for the `groups` scope, which
+  every provider in `authentik-blueprints.nix` maps. Owners signed in before this
+  change must sign out and in again, so their stored ID token carries the groups.
 
 Then deploy the usual, deliberate way, once `ge/git-cms` is merged and pushed to
 GitHub `main`:
@@ -129,8 +138,14 @@ the locked build straight from the store.
 
 ## 3. Authentik hardening (required before relying on /admin)
 
-The owner gate trusts the email Authentik reports. Anyone who can make Authentik
-report your email gets `/admin`, and with it a token that can write to the repo.
+The owner gate checks the email Authentik reports and membership of the owner
+group, so a user who makes Authentik report your email still needs to be in that
+group. Keep both checks strong: anyone who passes them gets `/admin`, and with it
+a token that can write to the repo.
+
+The site also refuses to attach a second Authentik account to an existing site
+user with the same email (Better Auth's implicit account linking is off), so
+another account using your email can't sign in as you.
 
 1. **Users must not change their own email.** Admin interface → **System →
    Settings** → turn off **Allow users to change email** (and, while there,
@@ -142,7 +157,8 @@ report your email gets `/admin`, and with it a token that can write to the repo.
    enrollment flow is reachable (Flows → anything with designation *Enrollment*,
    and the *Enrollment flow* setting on your authentication flow's identification
    stage should be empty), and that nothing adds new users to `homelab-admin`
-   automatically.
+   automatically. Invitation flows are fine as long as none of them puts new
+   users in the owner group.
 3. Owners' Authentik accounts should have MFA.
 
 ## 4. Known limits and open security items
@@ -202,7 +218,8 @@ run), and `sudo systemctl start personal-website-update` to run it now.
 
 | Symptom | Likely cause |
 |---|---|
-| `/admin` is a 404 while signed in | Your Authentik email isn't in `cms.ownerEmails` exactly, or `cms.enable` is off |
+| `/admin` is a 404 while signed in | Your Authentik email isn't in `cms.ownerEmails` exactly, you aren't in `cms.ownerGroup`, you signed in before the site asked for groups (sign out and in again), or `cms.enable` is off |
+| "account not linked" when signing in | An Authentik account with a different identity gives the email of an existing site user. Expected for anyone using someone else's email; if it's really you (e.g. a recreated Authentik account), delete your old row in `auth_account`/`auth_user` |
 | Editor says "CMS_GITHUB_TOKEN is not set on the server." | `cms.enable` off, or the sops key is missing or misnamed |
 | Save fails with 401/403 from GitHub | Token expired, revoked, or lacks Contents: write on this repo |
 | Commit on GitHub, check red | The content broke the build; the site keeps the old version. Fix or revert on `main` |

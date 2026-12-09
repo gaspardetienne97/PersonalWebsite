@@ -9,8 +9,8 @@ import type { RequestHandler } from "./$types";
  * environment, handed to the editor that opened it. Only a popup opened by this
  * site gets it (authAnswer); any other request is told to sign in from the editor.
  */
-export const GET: RequestHandler = (event) => {
-  requireOwner(event);
+export const GET: RequestHandler = async (event) => {
+  await requireOwner(event);
   const answer = authAnswer(event.request.headers, CMS_GITHUB_TOKEN);
   return new Response(authPage(answer), { headers: adminHeaders("auth") });
 };

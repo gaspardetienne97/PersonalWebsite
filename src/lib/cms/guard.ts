@@ -17,13 +17,24 @@ import {
  */
 export type AdminAccess = "off" | "sign-in" | "denied" | "ok";
 
+/**
+ * Owners: CMS_OWNER_EMAILS, and the Authentik group (CMS_OWNER_GROUP) they must
+ * also be in. Both, because an email is typed by whoever enrolls, while only an
+ * Authentik admin can put someone in a group.
+ */
+export interface CmsOwners {
+  emails: string[];
+  group: string;
+}
+
 export function adminAccess(
-  owners: string[],
-  user: { email?: string | null } | null | undefined,
+  owners: CmsOwners,
+  user: { email?: string | null; groups?: readonly string[] | null } | null | undefined,
 ): AdminAccess {
-  if (owners.length === 0) return "off";
+  if (owners.emails.length === 0 || !owners.group) return "off";
   if (!user) return "sign-in";
-  return isOwnerEmail(user.email, owners) ? "ok" : "denied";
+  const inGroup = user.groups?.includes(owners.group) ?? false;
+  return isOwnerEmail(user.email, owners.emails) && inGroup ? "ok" : "denied";
 }
 
 /**

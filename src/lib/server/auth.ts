@@ -23,6 +23,7 @@ import {
   DATABASE_URL,
   MUSIC_LOGIN,
   CMS_OWNER_EMAILS,
+  CMS_OWNER_GROUP,
 } from "$app/env/private";
 
 import { betterAuth } from "better-auth";
@@ -32,7 +33,7 @@ import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db/index.ts";
 import * as schema from "#lib/server/db/schema.ts";
 import { parseOwnerEmails } from "#lib/cms/owner.ts";
-import { adminAccess } from "#lib/cms/guard.ts";
+import type { CmsOwners } from "#lib/cms/guard.ts";
 
 export const AUTHENTIK = "authentik";
 
@@ -46,7 +47,9 @@ function authentikProvider() {
       discoveryUrl: `${issuer}/.well-known/openid-configuration`,
       clientId: AUTHENTIK_CLIENT_ID,
       clientSecret: AUTHENTIK_CLIENT_SECRET,
-      scopes: ["openid", "profile", "email"],
+      // "groups" puts the user's Authentik groups in the ID token, which the CMS's
+      // owner check reads (src/lib/server/cms.ts).
+      scopes: ["openid", "profile", "email", "groups"],
       pkce: true,
     },
   ];
@@ -70,8 +73,15 @@ function createAuth() {
       // don't need a database round trip to know who's signed in.
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
-    // Keep Authentik's profile (name, email, picture) current on every sign-in.
-    account: { updateAccountOnSignIn: true },
+    account: {
+      // Keep the account's tokens current on every sign-in, including the ID token
+      // whose groups the CMS's owner check reads.
+      updateAccountOnSignIn: true,
+      // An Authentik account only ever signs in to the site user it created. Without
+      // this, a second Authentik account giving the same email (invitees type their
+      // own) could attach itself to an existing user, the owner included.
+      accountLinking: { disableImplicitLinking: true },
+    },
     plugins: [genericOAuth({ config: authentikProvider() }), sveltekitCookies(getRequestEvent)],
   });
 }
@@ -106,9 +116,8 @@ export const authentikConfigured = () => getAuth() !== null && authentikProvider
  * e2e preview run without a database. */
 export const musicLoginRequired = () => MUSIC_LOGIN === "required";
 
-/** Owners may use the CMS at /admin. None configured means the admin is off. */
-export const cmsOwners = () => parseOwnerEmails(CMS_OWNER_EMAILS);
-
-/** Whether this user may use the CMS at /admin: the same rule as its gate (requireOwner). */
-export const isOwner = (user: { email?: string | null } | null | undefined) =>
-  adminAccess(cmsOwners(), user) === "ok";
+/** Who may use the CMS at /admin. Without emails or a group, the admin is off. */
+export const cmsOwners = (): CmsOwners => ({
+  emails: parseOwnerEmails(CMS_OWNER_EMAILS),
+  group: CMS_OWNER_GROUP?.trim() ?? "",
+});
