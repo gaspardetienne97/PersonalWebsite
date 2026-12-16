@@ -33,7 +33,7 @@
               inherit (finalAttrs) pname version src;
               inherit pnpm;
               fetcherVersion = 5;
-              hash = "sha256-UaCZx9jBTb9cJfWJcMok6FxdzJbZeH8/13ld8vSsTO0=";
+              hash = "sha256-S0go55urpVd4jaV+AIdj4TqKrMDmsrd6S6iSUxK7CmM=";
             };
 
             nativeBuildInputs = [
@@ -51,6 +51,15 @@
               runHook preBuild
               pnpm run i18n
               pnpm run build
+
+              # The schema lives in TypeScript with no generated migrations, and
+              # drizzle-kit does not ship (no node_modules), so write the
+              # schema's SQL now. The deploy applies it with psql to a database
+              # that has no tables yet; a schema CHANGE stays a deliberate
+              # `pnpm db:push`. export never connects; the config only insists
+              # that DATABASE_URL is set.
+              DATABASE_URL=postgresql://unused/build node_modules/.bin/drizzle-kit export > schema.sql
+              grep -q 'CREATE TABLE "auth_verification"' schema.sql
               runHook postBuild
             '';
 
@@ -60,6 +69,7 @@
               runHook preInstall
               mkdir -p $out/lib
               cp -R build $out/lib/build
+              install -m 444 schema.sql $out/lib/schema.sql
               echo '{ "type": "module" }' > $out/lib/package.json
               makeWrapper ${pkgs.lib.getExe nodejs} $out/bin/personal-website \
                 --chdir $out/lib --add-flags $out/lib/build/index.js
