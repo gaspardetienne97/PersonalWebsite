@@ -28,8 +28,8 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  renameSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -237,7 +237,10 @@ try {
         continue;
       }
       const ext = got.match(EXT)[1];
-      renameSync(join(downloads, got), join(dir, `${song.id}.${ext}`));
+      // Write a new file, then remove: it takes the scores folder's group (setgid on the server, so
+      // the site can read it); a rename, or copyFileSync, keeps the download's group.
+      writeFileSync(join(dir, `${song.id}.${ext}`), readFileSync(join(downloads, got)));
+      unlinkSync(join(downloads, got));
       manifest[`${data.id}/${song.id}`] = {
         url: score.url,
         label: score.label,
