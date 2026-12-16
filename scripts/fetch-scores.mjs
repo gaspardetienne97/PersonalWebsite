@@ -92,8 +92,12 @@ const firstLine = (e) =>
     .trim()
     .split("\n")[0];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const tabList = () => JSON.parse(orca("tab", "list", "--json")).result.tabs;
 let page;
+// Tabs open before this run are someone's; only this run's tabs get closed at the end.
+let before = new Set();
 try {
+  before = new Set(tabList().map((t) => t.browserPageId));
   page = JSON.parse(
     orca(
       "tab",
@@ -255,9 +259,16 @@ try {
   }
 } finally {
   try {
-    const tabs = JSON.parse(orca("tab", "list", "--json")).result.tabs;
-    const mine = tabs.find((t) => t.browserPageId === page);
-    if (mine) orca("tab", "close", "--index", String(mine.index));
+    // This run's tab, and any blank tab that opened during the run (MuseScore's MusicXML
+    // download can leave one behind). Highest index first, so the others' indexes hold.
+    const ours = tabList()
+      .filter(
+        (t) =>
+          !before.has(t.browserPageId) &&
+          (t.browserPageId === page || ["", "about:blank", "data:text/html,"].includes(t.url)),
+      )
+      .sort((a, b) => b.index - a.index);
+    for (const t of ours) orca("tab", "close", "--index", String(t.index));
   } catch (e) {
     console.log(`  could not close the Orca tab: ${firstLine(e)}`);
   }
