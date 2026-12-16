@@ -3,11 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-vite-plus.url = "github:ryoppippi/nix-vite-plus";
   };
 
   outputs =
-    { nixpkgs, nix-vite-plus, ... }:
+    { nixpkgs, ... }:
     let
       forAllSystems =
         f:
@@ -107,13 +106,20 @@
         }
       );
 
+      # vp is the repo's own (vite-plus in package.json, after `pnpm install`), so
+      # it always matches the version the repo pins. nix-vite-plus packaged an
+      # older vp (0.1.x against the repo's 1.7.0) whose build aborted on Linux.
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_24
             pkgs.pnpm_10
-            nix-vite-plus.packages.${pkgs.stdenv.hostPlatform.system}.vp
           ];
+          shellHook = ''
+            root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+            export PATH="$root/node_modules/.bin:$PATH"
+            [ -x "$root/node_modules/.bin/vp" ] || echo "vp comes from node_modules: run pnpm install" >&2
+          '';
         };
       });
     };

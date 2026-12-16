@@ -28,7 +28,7 @@ disagree.
 
 ## Development Commands
 
-Node 24 and pnpm 10. `nix develop` (or direnv, through `.envrc`) gives you both plus `vp`.
+Node 24 and pnpm 10. `nix develop` (or direnv, through `.envrc`) gives you both, and puts `node_modules/.bin` on `PATH`, so `vp` is the vite-plus the repo pins (run `pnpm install` first).
 
 ```bash
 pnpm install             # Install, then compile messages and set up the git hooks
