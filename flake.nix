@@ -73,6 +73,28 @@
               echo '{ "type": "module" }' > $out/lib/package.json
               makeWrapper ${pkgs.lib.getExe nodejs} $out/bin/personal-website \
                 --chdir $out/lib --add-flags $out/lib/build/index.js
+
+              # The nightly MuseScore download (scripts/fetch-daily.sh), shipped
+              # here so the server's timer runs the same revision as the site.
+              # Laid out like the repo, so the scripts' relative paths hold. No
+              # scores: they are copyrighted and live in MUSIC_SCORES_DIR.
+              scores=$out/lib/scores
+              install -Dm444 -t $scores/scripts scripts/fetch-scores.mjs
+              install -Dm555 -t $scores/scripts scripts/fetch-daily.sh
+              install -Dm444 -t $scores/packages/music-core/src/data/paths \
+                packages/music-core/src/data/paths/*.json
+              makeWrapper $scores/scripts/fetch-daily.sh $out/bin/woodshed-fetch-scores \
+                --prefix PATH : ${
+                  pkgs.lib.makeBinPath [
+                    nodejs
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.gnused
+                  ]
+                }
+              # One path at a time, e.g. `woodshed-fetch-scores-path --path guitar --dry`.
+              makeWrapper ${pkgs.lib.getExe nodejs} $out/bin/woodshed-fetch-scores-path \
+                --add-flags $scores/scripts/fetch-scores.mjs
               runHook postInstall
             '';
 

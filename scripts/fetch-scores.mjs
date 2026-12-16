@@ -1,14 +1,27 @@
 #!/usr/bin/env node
 // Download the path shelves' MusicXML from MuseScore through the Orca browser, signed in to your
-// MuseScore account, into .music-scores/<path>/<song>.<ext> (git ignores it; the app serves it from
-// /api/music/scores). One tab of its own, one score at a time, a pause between pages.
+// MuseScore account, into <MUSIC_SCORES_DIR>/<path>/<song>.<ext> (default .music-scores; git
+// ignores it; the app serves it from /api/music/scores). One tab of its own, one score at a time,
+// a pause between pages.
 //
 //   node scripts/fetch-scores.mjs --path guitar --levels 1,2 [--dry] [--downloads ~/Downloads]
+//                                 [--profile <orca browser profile id>]
 //
 // Paths: guitar ukulele piano jazz aerophone pads ear-theory reading. Songs already downloaded
 // are skipped; a song whose first MuseScore link fails tries its next one. Official scores are
 // skipped: MuseScore lets them be viewed and played but never downloaded, on any plan.
 // Runs are capped at 20 songs (--max), MuseScore's daily download limit per account.
+//
+// Where it runs: the home server, nightly, as the user whose desktop session runs Orca (a systemd
+// user timer from the NixOS config's website module, running the copy shipped in the site's
+// package). Orca's browser is a real windowed Chromium; a headless browser on the server gets
+// Cloudflare's "Just a moment" check from MuseScore instead of the page. Settings, all optional:
+//   ORCA_CLI          the Orca command (default `orca`; `orca-ide` where `orca` is GNOME's screen reader)
+//   ORCA_PROFILE      Orca browser profile for the tab (--profile); keeps MuseScore's session apart
+//   MUSIC_SCORES_DIR  where scores and manifest.json live
+// Sign-in is a person's job, once: open an Orca browser tab on that profile, sign in to
+// MuseScore. This script never signs in; when it finds the session signed out, or a bot check,
+// it stops with a line saying so.
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -21,6 +34,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -37,8 +51,14 @@ const dry = process.argv.includes("--dry");
 const max = Number(arg("max", "20"));
 const downloads = resolve(arg("downloads", join(homedir(), "Downloads")).replace(/^~/, homedir()));
 const root = resolve(process.env.MUSIC_SCORES_DIR || ".music-scores");
+const profile = arg("profile", process.env.ORCA_PROFILE);
+const ORCA = process.env.ORCA_CLI || "orca";
 
-const data = JSON.parse(readFileSync(`packages/music-core/src/data/paths/${file}.json`, "utf8"));
+// The path data sits beside the script in the repo and in the packaged copy alike.
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const data = JSON.parse(
+  readFileSync(join(repo, "packages/music-core/src/data/paths", `${file}.json`), "utf8"),
+);
 const dir = join(root, data.id);
 const manifestFile = join(root, "manifest.json");
 const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
@@ -46,6 +66,7 @@ const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile
 // score whose download is off, and on every score once the account reaches its 20 a day, so
 // several in a row stop the run rather than push on.
 let blockedInARow = 0;
+let unloadedInARow = 0;
 let stop = false;
 const EXT = /\.(mxl|musicxml|xml|mid)$/;
 const have = (song) =>
@@ -65,19 +86,59 @@ if (dry) {
   process.exit(0);
 }
 
-const orca = (...args) => execFileSync("orca", args, { encoding: "utf8" }).trim();
+const orca = (...args) => execFileSync(ORCA, args, { encoding: "utf8" }).trim();
+const firstLine = (e) =>
+  String(e.stderr || e.message)
+    .trim()
+    .split("\n")[0];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const page = JSON.parse(orca("tab", "create", "--url", "about:blank", "--json")).result
-  .browserPageId;
+let page;
+try {
+  page = JSON.parse(
+    orca(
+      "tab",
+      "create",
+      "--url",
+      "about:blank",
+      ...(profile ? ["--profile", profile] : []),
+      "--json",
+    ),
+  ).result.browserPageId;
+} catch (e) {
+  console.log(
+    `Stopping: cannot open an Orca browser tab with \`${ORCA}\` (${firstLine(e)}). Is Orca running?`,
+  );
+  process.exit(2);
+}
 const run = (js) => orca("eval", "--page", page, "--expression", `(() => { ${js} })()`);
 const click = (label) =>
   run(
     `const b = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)}); b?.click(); return !!b;`,
   ) === "true";
+// false when the page did not load (Orca's navigation timed out, the Mac asleep, the network down).
+function goto(url) {
+  try {
+    orca("goto", "--page", page, "--url", url);
+    return true;
+  } catch (e) {
+    console.log(`  page did not load ${url}: ${firstLine(e)}`);
+    return false;
+  }
+}
 
 const downloadOff = () =>
   run(
     `return /established limitations/.test(document.body.innerText) || !![...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Download" && b.disabled);`,
+  ) === "true";
+// Cloudflare's interstitial, which MuseScore shows a browser it takes for a bot.
+const botCheck = () =>
+  run(
+    `return /^just a moment/i.test(document.title) || /checking your connection|verify you are human/i.test(document.body.innerText);`,
+  ) === "true";
+// Signed out, MuseScore's header shows a visible "Log in" button; signed in, it shows the account.
+const signedOut = () =>
+  run(
+    `return [...document.querySelectorAll("button, a")].some((b) => b.textContent.trim() === "Log in" && b.offsetParent !== null);`,
   ) === "true";
 // Three blocked in a row may be three scores with downloads off, so look at the last score that
 // downloaded: blocked too means the account is limited. With nothing downloaded yet, assume it is.
@@ -86,7 +147,7 @@ function accountLimited() {
     .sort((a, b) => a.at.localeCompare(b.at))
     .at(-1);
   if (!last) return true;
-  orca("goto", "--page", page, "--url", last.url);
+  if (!goto(last.url)) return true;
   execFileSync("sleep", ["5"]);
   return downloadOff();
 }
@@ -104,12 +165,39 @@ async function newDownload(since, ms = 30_000) {
 mkdirSync(dir, { recursive: true });
 let ok = 0;
 const failed = [];
+let exitCode = 0;
 try {
   for (const song of wanted.slice(0, max)) {
     let saved = false;
     for (const score of song.scores) {
-      orca("goto", "--page", page, "--url", score.url);
+      if (!goto(score.url)) {
+        if (++unloadedInARow >= 3) {
+          console.log(
+            "Three pages in a row did not load: Orca or the network is not working. Stopping; try again tomorrow.",
+          );
+          stop = true;
+          break;
+        }
+        continue;
+      }
+      unloadedInARow = 0;
       await sleep(5000);
+      if (botCheck()) {
+        console.log(
+          `Stopping: MuseScore showed a bot check ("Just a moment" / "Verify you are human") at ${score.url}. Not working around it.`,
+        );
+        stop = true;
+        exitCode = 3;
+        break;
+      }
+      if (signedOut()) {
+        console.log(
+          `Stopping: MuseScore is signed out in Orca${profile ? ` (browser profile ${profile})` : ""}. Sign in once in that profile; this job never signs in itself.`,
+        );
+        stop = true;
+        exitCode = 2;
+        break;
+      }
       if (downloadOff()) {
         console.log(`  download off ${song.id} ${score.url}`);
         if (++blockedInARow >= 3 && !accountLimited()) {
@@ -127,12 +215,23 @@ try {
         continue;
       }
       blockedInARow = 0;
-      if (!click("Download")) continue;
+      if (!click("Download")) {
+        console.log(`  no Download button ${song.id} ${score.url}`);
+        continue;
+      }
       await sleep(2500);
       const since = Date.now() - 1000;
-      if (!click("MusicXML") && !click("MIDI")) continue;
+      if (!click("MusicXML") && !click("MIDI")) {
+        console.log(`  no MusicXML or MIDI option ${song.id} ${score.url}`);
+        continue;
+      }
       const got = await newDownload(since);
-      if (!got) continue;
+      if (!got) {
+        console.log(
+          `  download timed out (30 s, nothing new in ${downloads}) ${song.id} ${score.url}`,
+        );
+        continue;
+      }
       const ext = got.match(EXT)[1];
       renameSync(join(downloads, got), join(dir, `${song.id}.${ext}`));
       manifest[`${data.id}/${song.id}`] = {
@@ -155,10 +254,15 @@ try {
     await sleep(4000);
   }
 } finally {
-  const tabs = JSON.parse(orca("tab", "list", "--json")).result.tabs;
-  const mine = tabs.find((t) => t.browserPageId === page);
-  if (mine) orca("tab", "close", "--index", String(mine.index));
+  try {
+    const tabs = JSON.parse(orca("tab", "list", "--json")).result.tabs;
+    const mine = tabs.find((t) => t.browserPageId === page);
+    if (mine) orca("tab", "close", "--index", String(mine.index));
+  } catch (e) {
+    console.log(`  could not close the Orca tab: ${firstLine(e)}`);
+  }
 }
 console.log(
   `Fetched ${ok}; failed ${failed.length}${failed.length ? `: ${failed.join(", ")}` : ""}.`,
 );
+process.exit(exitCode);
