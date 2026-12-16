@@ -55,3 +55,7 @@ ds-bundle/
 # Jazz backing tracks the jazz drills play from /audio/jazz/: local recordings, never committed.
 /static/audio/jazz/
 .vitest/
+
+# Paraglide's own compile cache. project.inlang/cache/plugins stays tracked: the Nix build
+# is offline and loads the inlang plugins from it.
+project.inlang/cache/paraglide-js/
