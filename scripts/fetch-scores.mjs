@@ -11,7 +11,7 @@
 // are skipped; a song whose first MuseScore link fails tries its next one. Official scores are
 // skipped: MuseScore lets them be viewed and played but never downloaded, on any plan.
 // Runs are capped at 20 songs (--max), MuseScore's daily download limit per account. A song whose
-// every link has shown no Download button 3 nights sits out 30 days (dead-links.json, beside
+// every link has shown no Download button 2 nights sits out a week (dead-links.json, beside
 // manifest.json); give it a new link in the path data and it is tried again the next night.
 //
 // Where it runs: the home server, nightly, as the user whose desktop session runs Orca (a systemd
@@ -78,8 +78,8 @@ const have = (song) =>
 // good as a rule). After DEAD_NIGHTS such nights a song sits out DEAD_REST_DAYS, so it stops
 // taking one of the night's 20 tries; then it gets one more try. Changing the song's links in the
 // path data (a new alternative) clears its record, so new links are tried the next night.
-const DEAD_NIGHTS = 3;
-const DEAD_REST_DAYS = 30;
+const DEAD_NIGHTS = 2;
+const DEAD_REST_DAYS = 7;
 const deadFile = join(root, "dead-links.json");
 const dead = existsSync(deadFile) ? JSON.parse(readFileSync(deadFile, "utf8")) : {};
 const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
