@@ -2172,6 +2172,26 @@
             "label": "Songsterr",
             "url": "https://www.songsterr.com/?pattern=freight%20train"
           }
+        },
+        {
+          "id": "wildflower",
+          "title": "Wildflower",
+          "artist": "Billie Eilish",
+          "strand": "S",
+          "teaches": "Slow strum from a chord chart",
+          "detail": "75 BPM",
+          "bpm": 75,
+          "diff": 1,
+          "scores": [
+            {
+              "label": "Community, chord chart, PaulDesmondTutu",
+              "url": "https://musescore.com/user/240576/scores/31211051"
+            }
+          ],
+          "fallback": {
+            "label": "Songsterr",
+            "url": "https://www.songsterr.com/?pattern=wildflower%20billie%20eilish"
+          }
         }
       ],
       "test": "Play one strumming song with full barres (Perfect or Hit the Road Jack) at tempo. Play one fingerpicking song at tempo. Land 8 of 10 bends within 20 cents. Play the Wonderful Tonight intro, or two stock licks over the Jam 12-bar."

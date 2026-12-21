@@ -2791,6 +2791,25 @@
             "label": "IMSLP Children's Corner",
             "url": "https://imslp.org/wiki/Children's_Corner_(Debussy,_Claude)"
           }
+        },
+        {
+          "id": "wildflower",
+          "title": "Wildflower",
+          "artist": "Billie Eilish",
+          "teaches": "Slow ballad voicings over a long form",
+          "detail": "76 BPM",
+          "bpm": 76,
+          "diff": 2,
+          "scores": [
+            {
+              "label": "Community, intermediate solo piano, hastiesf",
+              "url": "https://musescore.com/user/29551349/scores/17014687"
+            },
+            {
+              "label": "Community, easy piano, Stanislav Kovalevskiy",
+              "url": "https://musescore.com/user/63459634/scores/18198859"
+            }
+          ]
         }
       ],
       "test": "Take a lead sheet you haven't played, in a key picked for you. Play it with the melody on top plus a LH pattern: two clean runs. Play two songs from this level's list, one of them classical. Play Grade 5 scales and arpeggios in 6 keys picked for you."
