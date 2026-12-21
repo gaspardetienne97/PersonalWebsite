@@ -10,7 +10,9 @@
 // Paths: guitar ukulele piano jazz aerophone pads ear-theory reading. Songs already downloaded
 // are skipped; a song whose first MuseScore link fails tries its next one. Official scores are
 // skipped: MuseScore lets them be viewed and played but never downloaded, on any plan.
-// Runs are capped at 20 songs (--max), MuseScore's daily download limit per account.
+// Runs are capped at 20 songs (--max), MuseScore's daily download limit per account. A song whose
+// every link has shown no Download button 3 nights sits out 30 days (dead-links.json, beside
+// manifest.json); give it a new link in the path data and it is tried again the next night.
 //
 // Where it runs: the home server, nightly, as the user whose desktop session runs Orca (a systemd
 // user timer from the NixOS config's website module, running the copy shipped in the site's
@@ -72,15 +74,43 @@ const EXT = /\.(mxl|musicxml|xml|mid)$/;
 const have = (song) =>
   existsSync(dir) && readdirSync(dir).some((f) => f.startsWith(`${song}.`) && EXT.test(f));
 
-const wanted = data.levels
+// Songs whose every link showed no Download button at all (the uploader turned downloads off, for
+// good as a rule). After DEAD_NIGHTS such nights a song sits out DEAD_REST_DAYS, so it stops
+// taking one of the night's 20 tries; then it gets one more try. Changing the song's links in the
+// path data (a new alternative) clears its record, so new links are tried the next night.
+const DEAD_NIGHTS = 3;
+const DEAD_REST_DAYS = 30;
+const deadFile = join(root, "dead-links.json");
+const dead = existsSync(deadFile) ? JSON.parse(readFileSync(deadFile, "utf8")) : {};
+const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
+const linksOf = (s) => s.scores.map((sc) => sc.url).join(" ");
+const addDays = (day, n) => {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString("en-CA");
+};
+function restingUntil(s) {
+  const r = dead[`${data.id}/${s.id}`];
+  if (!r || r.links !== linksOf(s) || r.nights < DEAD_NIGHTS) return null;
+  const until = addDays(r.last, DEAD_REST_DAYS);
+  return today < until ? until : null;
+}
+
+const missing = data.levels
   .filter((l) => !levels || levels.includes(l.id))
   .flatMap((l) => l.shelf.map((s) => ({ level: l.id, ...s })))
   // Official scores need a purchase or PRO+ (not in plain Pro), so only community scores download.
   .map((s) => ({ ...s, scores: s.scores.filter((sc) => !sc.official) }))
   .filter((s) => s.scores.length && !have(s.id));
+const resting = missing.filter(restingUntil);
+const wanted = missing.filter((s) => !restingUntil(s));
 console.log(
   `${wanted.length} songs to fetch for ${data.id}${levels ? ` (levels ${levels})` : ""}.`,
 );
+if (resting.length)
+  console.log(
+    `  sitting out (no Download button ${DEAD_NIGHTS}+ nights): ${resting.map((s) => `${s.id} until ${restingUntil(s)}`).join(", ")}`,
+  );
 if (dry) {
   for (const s of wanted) console.log(`  ${s.level} ${s.id}: ${s.scores[0].url}`);
   process.exit(0);
@@ -173,8 +203,12 @@ let exitCode = 0;
 try {
   for (const song of wanted.slice(0, max)) {
     let saved = false;
+    // Stays true only while every link tried shows no Download button; any other failure (a page
+    // that did not load, downloads off, which the account's daily limit also shows) may pass.
+    let allDead = true;
     for (const score of song.scores) {
       if (!goto(score.url)) {
+        allDead = false;
         if (++unloadedInARow >= 3) {
           console.log(
             "Three pages in a row did not load: Orca or the network is not working. Stopping; try again tomorrow.",
@@ -203,6 +237,7 @@ try {
         break;
       }
       if (downloadOff()) {
+        allDead = false;
         console.log(`  download off ${song.id} ${score.url}`);
         if (++blockedInARow >= 3 && !accountLimited()) {
           console.log(
@@ -223,6 +258,7 @@ try {
         console.log(`  no Download button ${song.id} ${score.url}`);
         continue;
       }
+      allDead = false;
       await sleep(2500);
       const since = Date.now() - 1000;
       if (!click("MusicXML") && !click("MIDI")) {
@@ -254,9 +290,25 @@ try {
       break;
     }
     if (stop) break;
+    const key = `${data.id}/${song.id}`;
+    if (saved && dead[key]) {
+      delete dead[key];
+      writeFileSync(deadFile, JSON.stringify(dead, null, 2));
+    }
     if (!saved) {
       failed.push(song.id);
       console.log(`  failed ${song.level} ${song.id}`);
+      // One count per day, so a rerun the same night does not add up.
+      const r =
+        dead[key]?.links === linksOf(song) ? dead[key] : { links: linksOf(song), nights: 0 };
+      if (allDead && r.last !== today) {
+        dead[key] = { ...r, nights: r.nights + 1, last: today };
+        writeFileSync(deadFile, JSON.stringify(dead, null, 2));
+        if (dead[key].nights >= DEAD_NIGHTS)
+          console.log(
+            `  ${song.id} had no Download button on any link ${dead[key].nights} nights: sitting out until ${addDays(today, DEAD_REST_DAYS)}`,
+          );
+      }
     }
     await sleep(4000);
   }
