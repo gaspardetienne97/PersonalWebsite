@@ -1162,6 +1162,21 @@
           }
         },
         {
+          "id": "mariage-damour-easy",
+          "title": "Mariage d'Amour (easy)",
+          "artist": "Paul de Senneville",
+          "teaches": "Romantic melody over broken chords",
+          "detail": "A minor, 120 BPM",
+          "bpm": 120,
+          "diff": 2,
+          "scores": [
+            {
+              "label": "Community, easy piano, netvn21062022",
+              "url": "https://musescore.com/user/73937992/scores/13034116"
+            }
+          ]
+        },
+        {
           "id": "hedwigs-theme",
           "title": "Hedwig's Theme",
           "artist": "John Williams",
@@ -2196,6 +2211,29 @@
               "label": "Piano Solo, official Faber",
               "url": "https://musescore.com/user/39593115/scores/6921043",
               "official": true
+            }
+          ]
+        },
+        {
+          "id": "mariage-damour-full",
+          "title": "Mariage d'Amour (full)",
+          "artist": "Paul de Senneville",
+          "teaches": "Romantic melody over broken chords",
+          "detail": "G minor, 90 BPM",
+          "bpm": 90,
+          "diff": 3,
+          "scores": [
+            {
+              "label": "Community, solo piano, muckAp",
+              "url": "https://musescore.com/user/97638/scores/3387831"
+            },
+            {
+              "label": "Community, solo piano, exiled",
+              "url": "https://musescore.com/user/1820131/scores/2673011"
+            },
+            {
+              "label": "Community, solo piano, Adrienn Novák",
+              "url": "https://musescore.com/user/28093693/scores/5174392"
             }
           ]
         },
