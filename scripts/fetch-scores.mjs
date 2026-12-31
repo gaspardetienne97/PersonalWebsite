@@ -13,6 +13,7 @@
 // Runs are capped at 20 songs (--max), MuseScore's daily download limit per account. A song whose
 // every link has shown no Download button 2 nights sits out a week (dead-links.json, beside
 // manifest.json); give it a new link in the path data and it is tried again the next night.
+// Songs that failed on an earlier night go after the ones not tried yet (failed.json).
 //
 // Where it runs: the home server, nightly, as the user whose desktop session runs Orca (a systemd
 // user timer from the NixOS config's website module, running the copy shipped in the site's
@@ -96,6 +97,16 @@ function restingUntil(s) {
   return today < until ? until : null;
 }
 
+// Songs that failed on an earlier run, by the day they last did. They go last, longest ago first:
+// at the front they would use up each night's tries before the songs not tried yet. As above, new
+// links in the path data clear a song's record.
+const failedFile = join(root, "failed.json");
+const failedBefore = existsSync(failedFile) ? JSON.parse(readFileSync(failedFile, "utf8")) : {};
+function lastFailed(s) {
+  const r = failedBefore[`${data.id}/${s.id}`];
+  return r && r.links === linksOf(s) ? r.last : "";
+}
+
 const missing = data.levels
   .filter((l) => !levels || levels.includes(l.id))
   .flatMap((l) => l.shelf.map((s) => ({ level: l.id, ...s })))
@@ -103,7 +114,10 @@ const missing = data.levels
   .map((s) => ({ ...s, scores: s.scores.filter((sc) => !sc.official) }))
   .filter((s) => s.scores.length && !have(s.id));
 const resting = missing.filter(restingUntil);
-const wanted = missing.filter((s) => !restingUntil(s));
+// The sort is stable, so songs not tried yet keep the shelf's order, lowest levels first.
+const wanted = missing
+  .filter((s) => !restingUntil(s))
+  .sort((a, b) => lastFailed(a).localeCompare(lastFailed(b)));
 console.log(
   `${wanted.length} songs to fetch for ${data.id}${levels ? ` (levels ${levels})` : ""}.`,
 );
@@ -295,7 +309,13 @@ try {
       delete dead[key];
       writeFileSync(deadFile, JSON.stringify(dead, null, 2));
     }
+    if (saved && failedBefore[key]) {
+      delete failedBefore[key];
+      writeFileSync(failedFile, JSON.stringify(failedBefore, null, 2));
+    }
     if (!saved) {
+      failedBefore[key] = { links: linksOf(song), last: today };
+      writeFileSync(failedFile, JSON.stringify(failedBefore, null, 2));
       failed.push(song.id);
       console.log(`  failed ${song.level} ${song.id}`);
       // One count per day, so a rerun the same night does not add up.

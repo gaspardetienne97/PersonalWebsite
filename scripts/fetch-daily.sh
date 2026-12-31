@@ -1,6 +1,6 @@
 #!/bin/sh
 # The daily shelf download: up to MAX scores (default 20, MuseScore's stated daily limit), taken
-# path by path, lowest levels first within a path. Stops when MuseScore limits the account.
+# path by path, lowest levels first within a path, songs that failed before last. Stops when MuseScore limits the account.
 #
 # The path that goes first rotates daily (by the date, so a rerun the same day starts at the same
 # path). A fixed order starved the last path: a night that hit the account limit early never
